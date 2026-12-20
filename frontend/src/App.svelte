@@ -164,12 +164,12 @@
     }
   });
 
-  async function handleLoadState() {
-    if (busy) return;
+  async function run(action: () => Promise<GameView>, guard = true) {
+    if (!guard || busy) return;
     busy = true;
     errorMsg = '';
     try {
-      game = await getState();
+      game = await action();
     } catch (err) {
       errorMsg = err instanceof Error ? err.message : String(err);
     } finally {
@@ -177,96 +177,17 @@
     }
   }
 
-  async function handleNewGame() {
-    if (busy) return;
-    busy = true;
-    errorMsg = '';
-    try {
-      game = await startNewGame();
-    } catch (err) {
-      errorMsg = err instanceof Error ? err.message : String(err);
-    } finally {
-      busy = false;
-    }
-  }
-
-  async function handleNewRun() {
-    if (busy) return;
-    busy = true;
-    errorMsg = '';
-    try {
-      game = await startNewRun();
-    } catch (err) {
-      errorMsg = err instanceof Error ? err.message : String(err);
-    } finally {
-      busy = false;
-    }
-  }
-
-  async function handleGuess(key: string) {
-    if (!game || !isPlaying || busy) return;
-    busy = true;
-    errorMsg = '';
-    try {
-      game = await guessLetter(key);
-    } catch (err) {
-      errorMsg = err instanceof Error ? err.message : String(err);
-    } finally {
-      busy = false;
-    }
-  }
-
-  async function handleSetCut(cut: DifficultyCut) {
-    if (!game || busy || game.nextDifficultyCut === cut) return;
-    busy = true;
-    errorMsg = '';
-    try {
-      game = await setDifficultyCut(cut);
-    } catch (err) {
-      errorMsg = err instanceof Error ? err.message : String(err);
-    } finally {
-      busy = false;
-    }
-  }
-
-  async function handleSetMode(mode: GameMode) {
-    if (!game || busy || !isIdle || game.nextGameMode === mode) return;
-    busy = true;
-    errorMsg = '';
-    try {
-      game = await setGameMode(mode);
-    } catch (err) {
-      errorMsg = err instanceof Error ? err.message : String(err);
-    } finally {
-      busy = false;
-    }
-  }
-
-  async function handleReturnToMenu() {
-    if (!game || busy) return;
-    busy = true;
-    errorMsg = '';
-    try {
-      game = await returnToMenu();
-    } catch (err) {
-      errorMsg = err instanceof Error ? err.message : String(err);
-    } finally {
-      busy = false;
-    }
-  }
-
-  async function handleRevealClue() {
-    if (!game || !isPlaying || !game.canRevealClue || busy) return;
-    busy = true;
-    errorMsg = '';
-    try {
-      game = await revealNextClue();
-    } catch (err) {
-      errorMsg = err instanceof Error ? err.message : String(err);
-    } finally {
-      busy = false;
-    }
-  }
+  const handleLoadState = () => run(getState);
+  const handleNewGame = () => run(startNewGame);
+  const handleNewRun = () => run(startNewRun);
+  const handleGuess = (key: string) => run(() => guessLetter(key), Boolean(game && isPlaying));
+  const handleSetCut = (cut: DifficultyCut) =>
+    run(() => setDifficultyCut(cut), Boolean(game && game.nextDifficultyCut !== cut));
+  const handleSetMode = (mode: GameMode) =>
+    run(() => setGameMode(mode), Boolean(game && isIdle && game.nextGameMode !== mode));
+  const handleReturnToMenu = () => run(returnToMenu, Boolean(game));
+  const handleRevealClue = () =>
+    run(revealNextClue, Boolean(game && isPlaying && game.canRevealClue));
 
   function onKeyDown(event: KeyboardEvent) {
     if (event.metaKey || event.ctrlKey || event.altKey) return;
