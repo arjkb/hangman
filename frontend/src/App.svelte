@@ -302,20 +302,26 @@
 
       <div class="play-column">
         <div class="board-card">
-          <WordBoard
-            tiles={game.displayTitle ?? []}
-            status={game.status}
-            blindMode={isBlindPlaying}
-          />
-          <div class="legend">
-            {#if game.difficultyCut === DifficultyCut.CutMatinee}
-              <span class="legend-item"><i class="swatch pre"></i>Hint</span>
-            {/if}
-            <span class="legend-item"><i class="swatch hit"></i>Guessed</span>
-            <span class="legend-item">
-              {isBlindPlaying ? 'Punctuation & spaces hidden' : 'Punctuation auto-shown'}
-            </span>
-          </div>
+          {#if isIdle && isDeckComplete}
+            <p class="board-complete-note">
+              All titles in this deck have been played or skipped.
+            </p>
+          {:else}
+            <WordBoard
+              tiles={game.displayTitle ?? []}
+              status={game.status}
+              blindMode={isBlindPlaying}
+            />
+            <div class="legend">
+              {#if game.difficultyCut === DifficultyCut.CutMatinee}
+                <span class="legend-item"><i class="swatch pre"></i>Hint</span>
+              {/if}
+              <span class="legend-item"><i class="swatch hit"></i>Guessed</span>
+              <span class="legend-item">
+                {isBlindPlaying ? 'Punctuation & spaces hidden' : 'Punctuation auto-shown'}
+              </span>
+            </div>
+          {/if}
         </div>
 
         {#if isFinished && game.answer}
@@ -545,6 +551,14 @@
     border: 1px solid var(--border);
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
     padding: 12px 14px 14px;
+  }
+
+  .board-complete-note {
+    margin: 24px 0;
+    text-align: center;
+    font-size: 0.96rem;
+    font-weight: 600;
+    color: var(--text-muted);
   }
 
   .legend {
