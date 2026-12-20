@@ -27,10 +27,12 @@ type Engine struct {
 	cfg Config
 	rng *rand.Rand
 
-	movies         []movie.Movie
-	deck           []int
-	deckPos        int
-	deckReshuffled bool
+	movies              []movie.Movie
+	deck                []int
+	deckPos             int
+	deckComplete        bool
+	deckFinishedPending bool
+	deckReshuffled      bool
 
 	roundCut       DifficultyCut
 	nextCut        DifficultyCut
@@ -152,6 +154,9 @@ func (e *Engine) ReturnToMenu() View {
 	if e.status == StatusPlaying && e.roundMode == ModeStandard {
 		e.skipped++
 		e.streak = 0
+		if len(e.deck) > 0 && e.deckPos >= len(e.deck) {
+			e.deckFinishedPending = true
+		}
 	}
 	e.status = StatusIdle
 	e.current = movie.Movie{}
@@ -166,6 +171,7 @@ func (e *Engine) ReturnToMenu() View {
 	e.lastGuess = ""
 	e.survivalRun = 0
 	e.survivalBonusEarned = false
+	e.deckComplete = false
 	e.deckReshuffled = false
 	e.roundMode = e.nextMode
 	e.roundCut = e.nextCut
@@ -192,6 +198,31 @@ func (e *Engine) startMovie(allowContinue bool) (View, error) {
 	prevMode := e.lastPlayedMode
 	prevStatus := e.status
 	switchingMode := prevMode != "" && prevMode != e.nextMode
+
+	if !switchingMode && e.nextMode == ModeStandard && len(e.deck) > 0 && e.deckPos >= len(e.deck) {
+		skippingFinal := prevStatus == StatusPlaying && prevMode == ModeStandard
+		if skippingFinal || e.deckFinishedPending {
+			if skippingFinal {
+				e.skipped++
+				e.streak = 0
+			}
+			e.status = StatusIdle
+			e.current = movie.Movie{}
+			e.roundClues = nil
+			e.revealedClueCount = 0
+			e.targetChars = make(map[rune]bool)
+			e.preRevealed = make(map[rune]bool)
+			e.guessed = make(map[rune]bool)
+			e.wrongCount = 0
+			e.roundWrongCount = 0
+			e.lastResult = GuessNone
+			e.lastGuess = ""
+			e.deckReshuffled = false
+			e.deckFinishedPending = false
+			e.deckComplete = true
+			return e.View(), nil
+		}
+	}
 
 	continuingSurvival := allowContinue &&
 		!switchingMode &&
@@ -239,6 +270,8 @@ func (e *Engine) startMovie(allowContinue bool) (View, error) {
 	e.lastResult = GuessNone
 	e.lastGuess = ""
 	e.roundNumber++
+	e.deckComplete = false
+	e.deckFinishedPending = false
 	e.deckReshuffled = e.roundMode == ModeSurvival && continuingSurvival && reshuffled
 
 	if e.roundMode == ModeSurvival && continuingSurvival {
@@ -399,10 +432,10 @@ func (e *Engine) View() View {
 	}
 	sort.Strings(preRevealedList)
 
-	deckComplete := e.roundMode == ModeStandard &&
+	deckComplete := e.deckComplete || (e.roundMode == ModeStandard &&
 		len(e.deck) > 0 &&
 		e.deckPos >= len(e.deck) &&
-		(e.status == StatusWon || e.status == StatusLost)
+		(e.status == StatusWon || e.status == StatusLost))
 
 	var revealedClues []movie.Clue
 	if e.status == StatusLost && len(e.roundClues) > 0 {

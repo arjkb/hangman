@@ -304,7 +304,7 @@
 </script>
 
 <main class="shell">
-  {#if game && isIdle}
+  {#if game && isIdle && !isDeckComplete}
     <StartScreen
       selectedCut={game.nextDifficultyCut}
       selectedMode={game.nextGameMode}

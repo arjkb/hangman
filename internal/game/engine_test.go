@@ -1276,3 +1276,113 @@ func TestUnrevealedTilesMaskKindAcrossAllCuts(t *testing.T) {
 		})
 	}
 }
+
+func TestStandardSkipFinalCardCompletesDeck(t *testing.T) {
+	t.Run("via StartNewRun", func(t *testing.T) {
+		eng := newTestEngine(t, []movie.Movie{
+			{ID: "sample-one", Title: "Ab"},
+			{ID: "sample-two", Title: "Cd"},
+		}, Config{
+			MaxWrong:       6,
+			RevealFraction: 0,
+			DifficultyCut:  CutDirectors,
+			GameMode:       ModeStandard,
+		})
+
+		// Card 1: win.
+		if _, err := eng.StartNewGame(); err != nil {
+			t.Fatal(err)
+		}
+		var v View
+		for r := range eng.targetChars {
+			v = eng.Guess(string(r))
+			if v.Status == StatusWon {
+				break
+			}
+		}
+		if v.Status != StatusWon || v.Wins != 1 || v.Streak != 1 {
+			t.Fatalf("expected win on card 1, got status=%s wins=%d streak=%d", v.Status, v.Wins, v.Streak)
+		}
+
+		// Card 2 (last card): start then skip via StartNewRun.
+		if v, err := eng.StartNewGame(); err != nil {
+			t.Fatal(err)
+		} else if v.RemainingInDeck != 0 || v.DeckComplete {
+			t.Fatalf("expected remaining=0 and deckComplete=false while playing last card, got rem=%d complete=%v",
+				v.RemainingInDeck, v.DeckComplete)
+		}
+
+		v, err := eng.StartNewRun()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !v.DeckComplete || v.Status != StatusIdle || v.Wins != 1 || v.Losses != 0 || v.Skipped != 1 || v.Streak != 0 || v.BestStreak != 1 {
+			t.Fatalf("expected DeckComplete summary after skipping final card, got complete=%v status=%s wins=%d losses=%d skipped=%d streak=%d bestStreak=%d",
+				v.DeckComplete, v.Status, v.Wins, v.Losses, v.Skipped, v.Streak, v.BestStreak)
+		}
+
+		// Shuffle & Play Again resets for a fresh deck.
+		v, err = eng.StartNewRun()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if v.DeckComplete || v.Status != StatusPlaying || v.RoundNumber != 1 || v.Wins != 0 || v.Skipped != 0 || v.BestStreak != 0 {
+			t.Fatalf("expected fresh deck after replay, got complete=%v status=%s round=%d wins=%d skipped=%d bestStreak=%d",
+				v.DeckComplete, v.Status, v.RoundNumber, v.Wins, v.Skipped, v.BestStreak)
+		}
+	})
+
+	t.Run("via ReturnToMenu then StartNewGame", func(t *testing.T) {
+		eng := newTestEngine(t, []movie.Movie{
+			{ID: "sample-one", Title: "Ab"},
+			{ID: "sample-two", Title: "Cd"},
+		}, Config{
+			MaxWrong:       6,
+			RevealFraction: 0,
+			DifficultyCut:  CutDirectors,
+			GameMode:       ModeStandard,
+		})
+
+		// Card 1: win.
+		if _, err := eng.StartNewGame(); err != nil {
+			t.Fatal(err)
+		}
+		var v View
+		for r := range eng.targetChars {
+			v = eng.Guess(string(r))
+			if v.Status == StatusWon {
+				break
+			}
+		}
+
+		// Card 2 (last card): return to menu mid-round.
+		if _, err := eng.StartNewGame(); err != nil {
+			t.Fatal(err)
+		}
+		v = eng.ReturnToMenu()
+		if v.Status != StatusIdle || v.Skipped != 1 || v.Streak != 0 {
+			t.Fatalf("expected idle with skipped=1 streak=0 after menu exit, got status=%s skipped=%d streak=%d",
+				v.Status, v.Skipped, v.Streak)
+		}
+
+		// Re-entering Standard completes the deck instead of wiping stats.
+		v, err := eng.StartNewGame()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !v.DeckComplete || v.Status != StatusIdle || v.Wins != 1 || v.Skipped != 1 || v.Streak != 0 || v.BestStreak != 1 {
+			t.Fatalf("expected DeckComplete summary after menu exit on final card, got complete=%v status=%s wins=%d skipped=%d streak=%d bestStreak=%d",
+				v.DeckComplete, v.Status, v.Wins, v.Skipped, v.Streak, v.BestStreak)
+		}
+
+		// Next StartNewRun reshuffles and resets cleanly.
+		v, err = eng.StartNewRun()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if v.DeckComplete || v.Status != StatusPlaying || v.RoundNumber != 1 || v.Wins != 0 || v.Skipped != 0 {
+			t.Fatalf("expected fresh deck after replay, got complete=%v status=%s round=%d wins=%d skipped=%d",
+				v.DeckComplete, v.Status, v.RoundNumber, v.Wins, v.Skipped)
+		}
+	})
+}
