@@ -38,6 +38,8 @@ A desktop Hangman game built with **Go**, **Wails v3**, and **Svelte 5 (TypeScri
 
 ## Prerequisites
 
+See [INSTALLING.md](INSTALLING.md) for full setup, build, and installation instructions.
+
 - **Go** `1.26+` — Wails v3 CLI is pinned in `tools.mod` via Go's `tool` directive so your main `go.mod` stays minimal and no global `wails3` install is required.
 - **Node.js** — Version is pinned in `.node-version` for use with `fnm` (no global Node lock-in).
 - **Task** (`task` CLI) — Optional if invoking tasks directly via `go tool -modfile=tools.mod wails3 task`.
