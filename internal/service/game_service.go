@@ -54,9 +54,16 @@ func (s *GameService) SetDifficultyCut(cut game.DifficultyCut) (game.View, error
 	return s.engine.SetDifficultyCut(cut)
 }
 
-// SetGameMode sets the game mode (Standard or endless Survival) for the next movie.
+// SetGameMode sets the game mode (Standard or endless Survival) on the start screen.
 func (s *GameService) SetGameMode(mode game.GameMode) (game.View, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return s.engine.SetGameMode(mode)
+}
+
+// ReturnToMenu exits back to the start screen so the player can change modes.
+func (s *GameService) ReturnToMenu() game.View {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.engine.ReturnToMenu()
 }

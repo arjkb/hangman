@@ -26,3 +26,7 @@ export async function setDifficultyCut(cut: DifficultyCut): Promise<GameView> {
 export async function setGameMode(mode: GameMode): Promise<GameView> {
   return GameService.SetGameMode(mode);
 }
+
+export async function returnToMenu(): Promise<GameView> {
+  return GameService.ReturnToMenu();
+}

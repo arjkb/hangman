@@ -9,6 +9,7 @@
   import {
     getState,
     guessLetter,
+    returnToMenu,
     setDifficultyCut,
     setGameMode,
     startNewGame,
@@ -81,17 +82,9 @@
   const isBlindPlaying = $derived(
     isPlaying && game?.difficultyCut === DifficultyCut.CutBlind
   );
-  const queuedSummary = $derived.by(() => {
-    if (!game) return '';
-    const changes: string[] = [];
-    if (game.nextDifficultyCut !== game.difficultyCut) {
-      changes.push(cutLabel(game.nextDifficultyCut));
-    }
-    if (game.nextGameMode !== game.gameMode) {
-      changes.push(modeLabel(game.nextGameMode));
-    }
-    return changes.join(' · ');
-  });
+  const hasQueuedCut = $derived(
+    Boolean(game && game.nextDifficultyCut !== game.difficultyCut)
+  );
 
   const feedback = $derived.by(() => {
     if (!game) return { text: '', tone: 'neutral' };
@@ -196,11 +189,24 @@
   }
 
   async function handleSetMode(mode: GameMode) {
-    if (!game || busy || game.nextGameMode === mode) return;
+    if (!game || busy || !isIdle || game.nextGameMode === mode) return;
     busy = true;
     errorMsg = '';
     try {
       game = await setGameMode(mode);
+    } catch (err) {
+      errorMsg = err instanceof Error ? err.message : String(err);
+    } finally {
+      busy = false;
+    }
+  }
+
+  async function handleReturnToMenu() {
+    if (!game || busy) return;
+    busy = true;
+    errorMsg = '';
+    try {
+      game = await returnToMenu();
     } catch (err) {
       errorMsg = err instanceof Error ? err.message : String(err);
     } finally {
@@ -257,10 +263,11 @@
       remainingInDeck={game.remainingInDeck}
       catalogSize={game.catalogSize}
       gameMode={game.gameMode}
-      nextGameMode={game.nextGameMode}
+      status={game.status}
       survivalRun={game.survivalRun}
       bestSurvivalRun={game.bestSurvivalRun}
       onNewAction={handleNewRun}
+      onMenu={handleReturnToMenu}
     />
 
     <div class="mode-strip">
@@ -282,28 +289,14 @@
       </div>
 
       <div class="strip-right">
-        {#if queuedSummary}
+        {#if hasQueuedCut}
           <span class="queued-note">
-            Next: <strong>{queuedSummary}</strong>
+            Next movie: <strong>{cutLabel(game.nextDifficultyCut)}</strong>
           </span>
         {/if}
-
-        <div class="cut-control" role="group" aria-label="Game mode for next movie">
-          <span class="strip-label">Mode</span>
-          <div class="segmented">
-            {#each MODE_OPTIONS as opt}
-              <button
-                type="button"
-                class={['seg-btn', { active: game.nextGameMode === opt.id }]}
-                title={opt.tip}
-                aria-pressed={game.nextGameMode === opt.id}
-                onclick={() => handleSetMode(opt.id)}
-              >
-                {opt.label}
-              </button>
-            {/each}
-          </div>
-        </div>
+        <span class="mode-pill">
+          Mode: <strong>{modeLabel(game.gameMode)}</strong>
+        </span>
       </div>
     </div>
 
@@ -340,7 +333,6 @@
             streak={game.streak}
             bestStreak={game.bestStreak}
             gameMode={game.gameMode}
-            nextGameMode={game.nextGameMode}
             wrongCount={game.wrongCount}
             maxWrong={game.maxWrong}
             survivalRun={game.survivalRun}
@@ -367,14 +359,17 @@
               <strong>{game.bestSurvivalRun}</strong>
             </p>
             <p class="gameover-note">
-              {game.nextGameMode === GameMode.ModeSurvival
-                ? 'Play Again starts fresh with 6 guesses and resets your current run.'
-                : 'Switching to Standard keeps your session stats untouched.'}
+              Play Again starts fresh with 6 guesses and resets your current run.
             </p>
           </div>
-          <button type="button" class="play-again-btn" onclick={handleNewGame}>
-            {game.nextGameMode === GameMode.ModeSurvival ? 'Play Again' : 'Start Standard'}
-          </button>
+          <div class="gameover-actions">
+            <button type="button" class="gameover-menu-btn" onclick={handleReturnToMenu}>
+              Change Mode
+            </button>
+            <button type="button" class="play-again-btn" onclick={handleNewGame}>
+              Play Again
+            </button>
+          </div>
         </div>
       {:else}
         <Keyboard
@@ -471,6 +466,21 @@
     font-size: 0.74rem;
     color: var(--accent-bright);
     white-space: nowrap;
+  }
+
+  .mode-pill {
+    padding: 5px 10px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .mode-pill strong {
+    color: var(--text);
+    font-weight: 600;
   }
 
   .stage {
@@ -596,6 +606,31 @@
     margin: 0;
     font-size: 0.8rem;
     color: var(--text-muted);
+  }
+
+  .gameover-actions {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .gameover-menu-btn {
+    padding: 13px 18px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text);
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .gameover-menu-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.28);
   }
 
   .play-again-btn {

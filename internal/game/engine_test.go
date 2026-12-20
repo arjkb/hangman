@@ -638,48 +638,61 @@ func TestSurvivalLossAndAbandonResetRun(t *testing.T) {
 	}
 }
 
-func TestGameModeSwitchNextRoundAndValidation(t *testing.T) {
+func TestGameModeLockedInGameAndMenuReset(t *testing.T) {
 	eng := newTestEngine(t, []movie.Movie{
 		{ID: "one", Title: "Ab"},
 		{ID: "two", Title: "Cd"},
 	}, DefaultConfig())
 
-	v, err := eng.StartNewGame()
+	// Allowed while idle on the start screen.
+	v, err := eng.SetGameMode(ModeSurvival)
 	if err != nil {
-		t.Fatal(err)
+		t.Fatalf("expected SetGameMode allowed while idle, got %v", err)
 	}
-	if v.GameMode != ModeStandard || v.NextGameMode != ModeStandard || v.SurvivalRun != 0 {
-		t.Fatalf("expected default standard mode, got %+v", v)
+	if v.GameMode != ModeSurvival || v.NextGameMode != ModeSurvival || v.Status != StatusIdle {
+		t.Fatalf("unexpected state after idle SetGameMode: %+v", v)
 	}
 
-	// Queue Survival mid-round: active round stays Standard.
-	v, err = eng.SetGameMode(ModeSurvival)
-	if err != nil {
-		t.Fatalf("SetGameMode failed: %v", err)
-	}
-	if v.GameMode != ModeStandard || v.NextGameMode != ModeSurvival || v.Status != StatusPlaying {
-		t.Fatalf("expected queued survival without disrupting round, got %+v", v)
-	}
-
-	// Next movie starts Survival with fresh budget.
+	// Starting a game locks mode.
 	v, err = eng.StartNewGame()
 	if err != nil {
 		t.Fatal(err)
 	}
 	if v.GameMode != ModeSurvival || v.SurvivalRun != 0 || v.WrongCount != 0 {
-		t.Fatalf("expected survival mode on next round, got %+v", v)
+		t.Fatalf("expected survival mode active, got %+v", v)
+	}
+	if _, err := eng.SetGameMode(ModeStandard); err != ErrModeLockedDuringGame {
+		t.Fatalf("expected ErrModeLockedDuringGame while playing, got %v", err)
 	}
 
-	// Queue Standard mid-survival, then start next movie to reset cleanly.
+	// Win the round; mode stays locked while not in menu.
+	for r := range eng.targetChars {
+		v = eng.Guess(string(r))
+		if v.Status == StatusWon {
+			break
+		}
+	}
+	if _, err := eng.SetGameMode(ModeStandard); err != ErrModeLockedDuringGame {
+		t.Fatalf("expected ErrModeLockedDuringGame after win, got %v", err)
+	}
+	if v.BestSurvivalRun != 1 {
+		t.Fatalf("expected bestSurvivalRun=1, got %d", v.BestSurvivalRun)
+	}
+
+	// Returning to menu goes back to idle, preserves bestSurvivalRun, and unlocks SetGameMode.
+	v = eng.ReturnToMenu()
+	if v.Status != StatusIdle || v.SurvivalRun != 0 || v.WrongCount != 0 || v.BestSurvivalRun != 1 {
+		t.Fatalf("unexpected state after ReturnToMenu: %+v", v)
+	}
 	if _, err := eng.SetGameMode(ModeStandard); err != nil {
-		t.Fatal(err)
+		t.Fatalf("expected SetGameMode allowed after ReturnToMenu, got %v", err)
 	}
 	v, err = eng.StartNewGame()
 	if err != nil {
 		t.Fatal(err)
 	}
 	if v.GameMode != ModeStandard || v.SurvivalRun != 0 || v.WrongCount != 0 {
-		t.Fatalf("expected clean reset to standard, got %+v", v)
+		t.Fatalf("expected clean start in standard mode, got %+v", v)
 	}
 
 	// Invalid mode rejected.

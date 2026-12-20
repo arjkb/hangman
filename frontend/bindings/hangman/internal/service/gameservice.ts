@@ -29,6 +29,13 @@ export function GuessLetter(letter: string): $CancellablePromise<game$0.View> {
 }
 
 /**
+ * ReturnToMenu exits back to the start screen so the player can change modes.
+ */
+export function ReturnToMenu(): $CancellablePromise<game$0.View> {
+    return $Call.ByID(3852989596);
+}
+
+/**
  * SetDifficultyCut sets the difficulty cut to apply starting with the next movie.
  */
 export function SetDifficultyCut(cut: game$0.DifficultyCut): $CancellablePromise<game$0.View> {
@@ -36,7 +43,7 @@ export function SetDifficultyCut(cut: game$0.DifficultyCut): $CancellablePromise
 }
 
 /**
- * SetGameMode sets the game mode (Standard or endless Survival) for the next movie.
+ * SetGameMode sets the game mode (Standard or endless Survival) on the start screen.
  */
 export function SetGameMode(mode: game$0.GameMode): $CancellablePromise<game$0.View> {
     return $Call.ByID(3993195785, mode);

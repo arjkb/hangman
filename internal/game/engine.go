@@ -17,6 +17,7 @@ var (
 	ErrNoMovies             = errors.New("movie repository contains no movies")
 	ErrInvalidDifficultyCut = errors.New("invalid difficulty cut")
 	ErrInvalidGameMode      = errors.New("invalid game mode")
+	ErrModeLockedDuringGame = errors.New("cannot change game mode while a game is in progress")
 )
 
 // Engine manages pure Hangman game state without any UI or Wails dependencies.
@@ -124,14 +125,37 @@ func (e *Engine) SetDifficultyCut(cut DifficultyCut) (View, error) {
 	return e.View(), nil
 }
 
-// SetGameMode queues the game mode (Standard or endless Survival) for the
-// next movie without interrupting or forfeiting the active round.
+// SetGameMode sets the game mode (Standard or endless Survival) while on the
+// start screen. Once a game is underway, return to the menu to switch modes.
 func (e *Engine) SetGameMode(mode GameMode) (View, error) {
 	if !isValidGameMode(mode) {
 		return View{}, ErrInvalidGameMode
 	}
+	if e.status != StatusIdle {
+		return View{}, ErrModeLockedDuringGame
+	}
 	e.nextMode = mode
+	e.roundMode = mode
 	return e.View(), nil
+}
+
+// ReturnToMenu exits the active round/run back to the idle setup screen while
+// keeping the deck position, bestSurvivalRun, and current cut/mode selections.
+func (e *Engine) ReturnToMenu() View {
+	e.status = StatusIdle
+	e.current = movie.Movie{}
+	e.targetChars = make(map[rune]bool)
+	e.preRevealed = make(map[rune]bool)
+	e.guessed = make(map[rune]bool)
+	e.wrongCount = 0
+	e.roundWrongCount = 0
+	e.lastResult = GuessNone
+	e.lastGuess = ""
+	e.survivalRun = 0
+	e.survivalBonusEarned = false
+	e.roundMode = e.nextMode
+	e.roundCut = e.nextCut
+	return e.View()
 }
 
 // StartNewGame selects the next unseen movie (reshuffling when the deck ends),

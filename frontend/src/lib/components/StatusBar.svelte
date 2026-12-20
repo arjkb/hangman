@@ -7,10 +7,11 @@
     remainingInDeck: number;
     catalogSize: number;
     gameMode: string;
-    nextGameMode: string;
+    status: string;
     survivalRun: number;
     bestSurvivalRun: number;
     onNewAction: () => void;
+    onMenu: () => void;
   }
 
   let {
@@ -21,17 +22,41 @@
     remainingInDeck,
     catalogSize,
     gameMode,
-    nextGameMode,
+    status,
     survivalRun,
     bestSurvivalRun,
     onNewAction,
+    onMenu,
   }: Props = $props();
+
+  let confirmingMenu = $state(false);
 
   const isSurvival = $derived(gameMode === 'survival');
   const showBestRun = $derived(isSurvival || bestSurvivalRun > 0);
-  const buttonLabel = $derived(
-    nextGameMode === 'survival' && isSurvival ? 'New Run' : 'New Movie'
+  const buttonLabel = $derived(isSurvival ? 'New Run' : 'New Movie');
+  const needsMenuConfirm = $derived(
+    isSurvival && status !== 'lost' && (status === 'playing' || survivalRun > 0)
   );
+
+  function handleMenuClick() {
+    if (needsMenuConfirm) {
+      confirmingMenu = true;
+      return;
+    }
+    onMenu();
+  }
+
+  function confirmLeave() {
+    confirmingMenu = false;
+    onMenu();
+  }
+
+  $effect(() => {
+    // Reset inline confirm if round ends or mode changes.
+    if (!needsMenuConfirm) {
+      confirmingMenu = false;
+    }
+  });
 </script>
 
 <header class="topbar">
@@ -78,6 +103,19 @@
           <span class="value accent">{bestSurvivalRun}</span>
         </div>
       {/if}
+    {/if}
+    {#if confirmingMenu}
+      <div class="confirm-pill" role="group" aria-label="Confirm leaving survival run">
+        <span>End run?</span>
+        <button type="button" class="confirm-yes" onclick={confirmLeave}>Leave</button>
+        <button type="button" class="confirm-no" onclick={() => (confirmingMenu = false)}>
+          Stay
+        </button>
+      </div>
+    {:else}
+      <button type="button" class="menu-btn" onclick={handleMenuClick}>
+        Menu
+      </button>
     {/if}
     <button type="button" class="new-btn" onclick={onNewAction}>
       {buttonLabel}
@@ -166,6 +204,56 @@
   .stat.runs {
     border-color: rgba(230, 179, 90, 0.35);
     background: rgba(230, 179, 90, 0.08);
+  }
+
+  .menu-btn {
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .menu-btn:hover {
+    color: var(--text);
+    border-color: rgba(255, 255, 255, 0.22);
+  }
+
+  .confirm-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 8px 5px 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(224, 108, 101, 0.45);
+    background: rgba(224, 108, 101, 0.12);
+    font-size: 0.78rem;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .confirm-yes,
+  .confirm-no {
+    padding: 4px 8px;
+    border-radius: 7px;
+    border: none;
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .confirm-yes {
+    background: var(--miss);
+    color: #15120c;
+  }
+
+  .confirm-no {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-muted);
   }
 
   .new-btn {
