@@ -1,0 +1,355 @@
+package game
+
+import (
+	"errors"
+	"math"
+	"math/rand"
+	"sort"
+	"strings"
+	"time"
+	"unicode"
+	"unicode/utf8"
+
+	"hangman/internal/movie"
+)
+
+var ErrNoMovies = errors.New("movie repository contains no movies")
+
+// Engine manages pure Hangman game state without any UI or Wails dependencies.
+type Engine struct {
+	repo movie.Repository
+	cfg  Config
+	rng  *rand.Rand
+
+	movies  []movie.Movie
+	deck    []int
+	deckPos int
+
+	current     movie.Movie
+	targetChars map[rune]bool
+	preRevealed map[rune]bool
+	guessed     map[rune]bool
+
+	status     Status
+	wrongCount int
+	lastResult GuessResult
+	lastGuess  string
+
+	roundNumber int
+	wins        int
+	losses      int
+	streak      int
+	bestStreak  int
+}
+
+// NewEngine creates a new Hangman engine backed by repo.
+func NewEngine(repo movie.Repository, cfg Config) (*Engine, error) {
+	if repo == nil || repo.Count() == 0 {
+		return nil, ErrNoMovies
+	}
+
+	defaults := DefaultConfig()
+	if cfg.MaxWrong <= 0 {
+		cfg.MaxWrong = defaults.MaxWrong
+	}
+	if cfg.RevealFraction < 0 || cfg.RevealFraction >= 1 {
+		cfg.RevealFraction = defaults.RevealFraction
+	}
+	if cfg.MinHidden <= 0 {
+		cfg.MinHidden = defaults.MinHidden
+	}
+
+	rng := cfg.Rand
+	if rng == nil {
+		rng = rand.New(rand.NewSource(time.Now().UnixNano()))
+	}
+
+	movies := repo.List()
+	deck := make([]int, len(movies))
+	for i := range deck {
+		deck[i] = i
+	}
+	rng.Shuffle(len(deck), func(i, j int) {
+		deck[i], deck[j] = deck[j], deck[i]
+	})
+
+	return &Engine{
+		repo:        repo,
+		cfg:         cfg,
+		rng:         rng,
+		movies:      movies,
+		deck:        deck,
+		status:      StatusIdle,
+		targetChars: make(map[rune]bool),
+		preRevealed: make(map[rune]bool),
+		guessed:     make(map[rune]bool),
+	}, nil
+}
+
+// StartNewGame selects the next unseen movie (reshuffling when the deck ends),
+// pre-reveals a random subset of unique guessable characters, and resets round state.
+func (e *Engine) StartNewGame() (View, error) {
+	if len(e.movies) == 0 {
+		return View{}, ErrNoMovies
+	}
+
+	if e.deckPos >= len(e.deck) {
+		lastIdx := e.deck[len(e.deck)-1]
+		e.rng.Shuffle(len(e.deck), func(i, j int) {
+			e.deck[i], e.deck[j] = e.deck[j], e.deck[i]
+		})
+		// Avoid immediately repeating the previous round's movie across reshuffles.
+		if len(e.deck) > 1 && e.deck[0] == lastIdx {
+			swapWith := 1 + e.rng.Intn(len(e.deck)-1)
+			e.deck[0], e.deck[swapWith] = e.deck[swapWith], e.deck[0]
+		}
+		e.deckPos = 0
+	}
+
+	m := e.movies[e.deck[e.deckPos]]
+	e.deckPos++
+
+	e.current = m
+	e.targetChars = extractGuessableRunes(m.Title)
+	e.preRevealed = e.pickPreRevealed(e.targetChars)
+	e.guessed = make(map[rune]bool)
+	e.status = StatusPlaying
+	e.wrongCount = 0
+	e.lastResult = GuessNone
+	e.lastGuess = ""
+	e.roundNumber++
+
+	return e.View(), nil
+}
+
+// Guess validates and applies a single character guess (A-Z or 0-9).
+func (e *Engine) Guess(raw string) View {
+	if e.status != StatusPlaying {
+		return e.View()
+	}
+
+	trimmed := strings.TrimSpace(raw)
+	if utf8.RuneCountInString(trimmed) != 1 {
+		e.lastResult = GuessInvalid
+		e.lastGuess = trimmed
+		return e.View()
+	}
+
+	r, _ := utf8.DecodeRuneInString(trimmed)
+	r = unicode.ToUpper(r)
+	if !isGuessableRune(r) {
+		e.lastResult = GuessInvalid
+		e.lastGuess = trimmed
+		return e.View()
+	}
+
+	e.lastGuess = string(r)
+	if e.preRevealed[r] || e.guessed[r] {
+		e.lastResult = GuessDuplicate
+		return e.View()
+	}
+
+	e.guessed[r] = true
+	if e.targetChars[r] {
+		e.lastResult = GuessHit
+		if e.isAllRevealed() {
+			e.status = StatusWon
+			e.wins++
+			e.streak++
+			if e.streak > e.bestStreak {
+				e.bestStreak = e.streak
+			}
+		}
+		return e.View()
+	}
+
+	e.lastResult = GuessMiss
+	e.wrongCount++
+	if e.wrongCount >= e.cfg.MaxWrong {
+		e.status = StatusLost
+		e.losses++
+		e.streak = 0
+	}
+	return e.View()
+}
+
+// View returns a frontend-safe snapshot of the current game state.
+func (e *Engine) View() View {
+	tiles := e.buildTiles()
+
+	guessedList := make([]string, 0, len(e.guessed))
+	correctList := make([]string, 0, len(e.guessed))
+	wrongList := make([]string, 0, len(e.guessed))
+	for r := range e.guessed {
+		s := string(r)
+		guessedList = append(guessedList, s)
+		if e.targetChars[r] {
+			correctList = append(correctList, s)
+		} else {
+			wrongList = append(wrongList, s)
+		}
+	}
+	sort.Strings(guessedList)
+	sort.Strings(correctList)
+	sort.Strings(wrongList)
+
+	preRevealedList := make([]string, 0, len(e.preRevealed))
+	for r := range e.preRevealed {
+		preRevealedList = append(preRevealedList, string(r))
+	}
+	sort.Strings(preRevealedList)
+
+	view := View{
+		Status:             e.status,
+		DisplayTitle:       tiles,
+		GuessedLetters:     guessedList,
+		PreRevealedLetters: preRevealedList,
+		CorrectLetters:     correctList,
+		WrongLetters:       wrongList,
+		WrongCount:         e.wrongCount,
+		MaxWrong:           e.cfg.MaxWrong,
+		LastGuessResult:    e.lastResult,
+		LastGuess:          e.lastGuess,
+		RoundNumber:        e.roundNumber,
+		Wins:               e.wins,
+		Losses:             e.losses,
+		Streak:             e.streak,
+		BestStreak:         e.bestStreak,
+		CatalogSize:        len(e.movies),
+		RemainingInDeck:    len(e.deck) - e.deckPos,
+	}
+
+	if e.status == StatusWon || e.status == StatusLost {
+		view.Answer = e.current.Title
+		view.Year = e.current.Year
+	}
+
+	return view
+}
+
+func (e *Engine) buildTiles() []Tile {
+	if e.status == StatusIdle {
+		return []Tile{}
+	}
+
+	tiles := make([]Tile, 0, len(e.current.Title))
+	for _, r := range e.current.Title {
+		kind := classifyRune(r)
+		if kind == TileSpace || kind == TilePunct {
+			tiles = append(tiles, Tile{
+				Char:        string(r),
+				Kind:        kind,
+				Revealed:    true,
+				PreRevealed: false,
+			})
+			continue
+		}
+
+		key := unicode.ToUpper(r)
+		isPre := e.preRevealed[key]
+		isRevealed := isPre || e.guessed[key]
+
+		char := ""
+		if isRevealed || e.status == StatusWon || e.status == StatusLost {
+			char = string(r)
+		}
+
+		tiles = append(tiles, Tile{
+			Char:        char,
+			Kind:        kind,
+			Revealed:    isRevealed,
+			PreRevealed: isPre,
+		})
+	}
+	return tiles
+}
+
+func (e *Engine) pickPreRevealed(targets map[rune]bool) map[rune]bool {
+	out := make(map[rune]bool)
+	if e.cfg.RevealFraction == 0 {
+		return out
+	}
+
+	unique := make([]rune, 0, len(targets))
+	for r := range targets {
+		unique = append(unique, r)
+	}
+	// Deterministic base order before shuffling with e.rng so seeded tests are reproducible.
+	sort.Slice(unique, func(i, j int) bool { return unique[i] < unique[j] })
+
+	n := len(unique)
+	count := preRevealCount(n, e.cfg.RevealFraction, e.cfg.MinHidden)
+	if count <= 0 {
+		return out
+	}
+
+	e.rng.Shuffle(n, func(i, j int) {
+		unique[i], unique[j] = unique[j], unique[i]
+	})
+
+	for i := 0; i < count; i++ {
+		out[unique[i]] = true
+	}
+	return out
+}
+
+func preRevealCount(uniqueCount int, fraction float64, minHidden int) int {
+	if uniqueCount <= 2 || fraction <= 0 {
+		return 0
+	}
+	if uniqueCount <= 4 {
+		return 1
+	}
+
+	desired := int(math.Round(float64(uniqueCount) * fraction))
+	if desired < 1 {
+		desired = 1
+	}
+
+	maxReveal := uniqueCount - minHidden
+	if maxReveal < 1 {
+		maxReveal = 1
+	}
+	if desired > maxReveal {
+		desired = maxReveal
+	}
+	return desired
+}
+
+func (e *Engine) isAllRevealed() bool {
+	for r := range e.targetChars {
+		if !e.preRevealed[r] && !e.guessed[r] {
+			return false
+		}
+	}
+	return true
+}
+
+func extractGuessableRunes(title string) map[rune]bool {
+	set := make(map[rune]bool)
+	for _, r := range title {
+		u := unicode.ToUpper(r)
+		if isGuessableRune(u) {
+			set[u] = true
+		}
+	}
+	return set
+}
+
+func classifyRune(r rune) TileKind {
+	if unicode.IsSpace(r) {
+		return TileSpace
+	}
+	u := unicode.ToUpper(r)
+	if u >= 'A' && u <= 'Z' {
+		return TileLetter
+	}
+	if u >= '0' && u <= '9' {
+		return TileDigit
+	}
+	return TilePunct
+}
+
+func isGuessableRune(u rune) bool {
+	return (u >= 'A' && u <= 'Z') || (u >= '0' && u <= '9')
+}

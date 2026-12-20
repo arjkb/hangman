@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hangman.local/schemas/movies.schema.json",
+  "title": "Movie Hangman Catalog",
+  "type": "object",
+  "required": ["schemaVersion", "movies"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "movies": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "title"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "year": {
+            "type": "integer",
+            "minimum": 1888,
+            "maximum": 2100
+          },
+          "difficulty": {
+            "type": "string",
+            "enum": ["easy", "medium", "hard"]
+          },
+          "language": {
+            "type": "string",
+            "minLength": 2
+          },
+          "genres": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "director": { "type": "string" },
+          "cast": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "tagline": { "type": "string" },
+          "clues": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["level", "type", "text"],
+              "additionalProperties": false,
+              "properties": {
+                "level": { "type": "integer", "minimum": 1 },
+                "type": { "type": "string", "minLength": 1 },
+                "text": { "type": "string", "minLength": 1 }
+              }
+            }
+          },
+          "education": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "synopsis": { "type": "string" },
+              "funFacts": {
+                "type": "array",
+                "items": { "type": "string", "minLength": 1 }
+              },
+              "awards": {
+                "type": "array",
+                "items": { "type": "string", "minLength": 1 }
+              },
+              "culturalImpact": { "type": "string" },
+              "relatedMovies": {
+                "type": "array",
+                "items": { "type": "string", "minLength": 1 }
+              }
+            }
+          },
+          "tags": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    }
+  }
+}

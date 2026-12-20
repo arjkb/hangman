@@ -1,0 +1,179 @@
+<script lang="ts">
+  import { TileKind, type Tile } from '../../../bindings/hangman/internal/game';
+
+  interface Props {
+    tiles: Tile[];
+    status: string;
+  }
+
+  let { tiles, status }: Props = $props();
+
+  const words = $derived.by(() => {
+    const groups: Tile[][] = [];
+    let current: Tile[] = [];
+    for (const tile of tiles) {
+      if (tile.kind === TileKind.TileSpace) {
+        if (current.length > 0) {
+          groups.push(current);
+          current = [];
+        }
+      } else {
+        current.push(tile);
+      }
+    }
+    if (current.length > 0) {
+      groups.push(current);
+    }
+    return groups;
+  });
+
+  const isCompact = $derived(tiles.length > 26);
+  const isDense = $derived(tiles.length > 38);
+</script>
+
+<div
+  class={['board', { compact: isCompact, dense: isDense }]}
+  aria-label="Movie title to guess"
+>
+  {#each words as word}
+    <div class="word">
+      {#each word as tile}
+        {#if tile.kind === TileKind.TilePunct}
+          <span class="punct">{tile.char}</span>
+        {:else}
+          <span
+            class={[
+              'tile',
+              {
+                revealed: tile.revealed && !tile.preRevealed,
+                'pre-revealed': tile.preRevealed,
+                missed: !tile.revealed && status === 'lost',
+                'hidden-tile': !tile.revealed && status === 'playing',
+              },
+            ]}
+          >
+            {tile.char || '\u00a0'}
+          </span>
+        {/if}
+      {/each}
+    </div>
+  {/each}
+</div>
+
+<style>
+  .board {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 18px 26px;
+    padding: 20px 12px;
+    min-height: 150px;
+  }
+
+  .board.compact {
+    gap: 14px 20px;
+  }
+
+  .board.dense {
+    gap: 10px 16px;
+  }
+
+  .word {
+    display: inline-flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .compact .word {
+    gap: 5px;
+  }
+
+  .dense .word {
+    gap: 4px;
+  }
+
+  .tile {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 48px;
+    border-radius: 9px;
+    font-size: 1.45rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-bottom: 3px solid rgba(255, 255, 255, 0.25);
+    color: var(--text);
+    transition: transform 0.18s ease, background-color 0.2s ease, border-color 0.2s ease;
+    user-select: none;
+  }
+
+  .compact .tile {
+    width: 31px;
+    height: 40px;
+    font-size: 1.18rem;
+  }
+
+  .dense .tile {
+    width: 26px;
+    height: 34px;
+    font-size: 1.02rem;
+    border-radius: 7px;
+  }
+
+  .tile.pre-revealed {
+    background: rgba(230, 179, 90, 0.12);
+    border-color: rgba(230, 179, 90, 0.42);
+    border-bottom-color: var(--accent);
+    color: var(--accent-bright);
+  }
+
+  .tile.revealed {
+    background: rgba(78, 201, 140, 0.12);
+    border-color: rgba(78, 201, 140, 0.42);
+    border-bottom-color: var(--hit);
+    color: var(--text);
+    animation: flipIn 0.22s ease-out;
+  }
+
+  .tile.missed {
+    background: rgba(224, 108, 101, 0.12);
+    border-color: rgba(224, 108, 101, 0.4);
+    border-bottom-color: var(--miss);
+    color: var(--miss);
+  }
+
+  .punct {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 10px;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    user-select: none;
+  }
+
+  .compact .punct {
+    font-size: 1.25rem;
+  }
+
+  .dense .punct {
+    font-size: 1.05rem;
+  }
+
+  @keyframes flipIn {
+    0% {
+      transform: scaleY(0.2);
+      opacity: 0.4;
+    }
+    100% {
+      transform: scaleY(1);
+      opacity: 1;
+    }
+  }
+</style>

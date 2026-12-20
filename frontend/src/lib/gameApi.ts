@@ -1,0 +1,16 @@
+import { GameService } from '../../bindings/hangman/internal/service';
+import type { View } from '../../bindings/hangman/internal/game';
+
+export type GameView = View;
+
+export async function startNewGame(): Promise<GameView> {
+  return GameService.StartNewGame();
+}
+
+export async function guessLetter(letter: string): Promise<GameView> {
+  return GameService.GuessLetter(letter);
+}
+
+export async function getState(): Promise<GameView> {
+  return GameService.GetState();
+}

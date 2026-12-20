@@ -1,0 +1,84 @@
+package game
+
+import "math/rand"
+
+// Status represents the lifecycle of a single Hangman round.
+type Status string
+
+const (
+	StatusIdle    Status = "idle"
+	StatusPlaying Status = "playing"
+	StatusWon     Status = "won"
+	StatusLost    Status = "lost"
+)
+
+// GuessResult describes the outcome of the latest guess attempt.
+type GuessResult string
+
+const (
+	GuessNone      GuessResult = ""
+	GuessHit       GuessResult = "hit"
+	GuessMiss      GuessResult = "miss"
+	GuessDuplicate GuessResult = "duplicate"
+	GuessInvalid   GuessResult = "invalid"
+)
+
+// TileKind classifies each character in a movie title.
+type TileKind string
+
+const (
+	TileLetter TileKind = "letter"
+	TileDigit  TileKind = "digit"
+	TilePunct  TileKind = "punct"
+	TileSpace  TileKind = "space"
+)
+
+// Tile represents a single character slot returned to the frontend.
+// While Status is playing, unrevealed guessable tiles omit Char so the
+// answer is never leaked before the round concludes.
+type Tile struct {
+	Char        string   `json:"char"`
+	Kind        TileKind `json:"kind"`
+	Revealed    bool     `json:"revealed"`
+	PreRevealed bool     `json:"preRevealed"`
+}
+
+// Config controls Hangman rules.
+type Config struct {
+	MaxWrong       int
+	RevealFraction float64
+	MinHidden      int
+	Rand           *rand.Rand
+}
+
+// DefaultConfig returns the standard Phase 1 configuration.
+func DefaultConfig() Config {
+	return Config{
+		MaxWrong:       6,
+		RevealFraction: 0.25,
+		MinHidden:      3,
+	}
+}
+
+// View is the frontend-safe snapshot of the current game state.
+type View struct {
+	Status             Status      `json:"status"`
+	DisplayTitle       []Tile      `json:"displayTitle"`
+	GuessedLetters     []string    `json:"guessedLetters"`
+	PreRevealedLetters []string    `json:"preRevealedLetters"`
+	CorrectLetters     []string    `json:"correctLetters"`
+	WrongLetters       []string    `json:"wrongLetters"`
+	WrongCount         int         `json:"wrongCount"`
+	MaxWrong           int         `json:"maxWrong"`
+	LastGuessResult    GuessResult `json:"lastGuessResult"`
+	LastGuess          string      `json:"lastGuess"`
+	RoundNumber        int         `json:"roundNumber"`
+	Wins               int         `json:"wins"`
+	Losses             int         `json:"losses"`
+	Streak             int         `json:"streak"`
+	BestStreak         int         `json:"bestStreak"`
+	CatalogSize        int         `json:"catalogSize"`
+	RemainingInDeck    int         `json:"remainingInDeck"`
+	Answer             string      `json:"answer,omitempty"`
+	Year               int         `json:"year,omitempty"`
+}

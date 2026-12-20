@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Name=Movie Hangman
+Comment=A hangman application
+# The Exec line includes %u to pass the URL to the application
+Exec=/usr/local/bin/hangman %u
+Terminal=false
+Type=Application
+Icon=hangman
+Categories=Utility;
+StartupWMClass=hangman
+
+ 
