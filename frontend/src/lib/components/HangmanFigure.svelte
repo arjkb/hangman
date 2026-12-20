@@ -229,4 +229,41 @@
     text-align: center;
     color: var(--text-muted);
   }
+
+  @media (max-width: 860px) {
+    .figure-card {
+      display: grid;
+      grid-template-columns: auto minmax(160px, 1fr);
+      grid-template-areas:
+        'art meter'
+        'art picker'
+        'art tip';
+      align-items: center;
+      gap: 8px 18px;
+      padding: 12px 18px;
+    }
+
+    .artwork-slot {
+      grid-area: art;
+      width: 142px;
+      height: 148px;
+    }
+
+    .attempts-meter {
+      grid-area: meter;
+      align-self: end;
+    }
+
+    .theme-picker {
+      grid-area: picker;
+      padding-top: 0;
+      border-top: none;
+    }
+
+    .theme-tip {
+      grid-area: tip;
+      align-self: start;
+      margin: 0;
+    }
+  }
 </style>

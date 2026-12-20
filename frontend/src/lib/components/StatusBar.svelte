@@ -159,9 +159,10 @@
 <style>
   .topbar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
+    gap: 12px 16px;
     padding: 34px 28px 14px;
     --wails-draggable: drag;
   }
@@ -194,8 +195,9 @@
 
   .stats {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 12px;
+    gap: 10px 12px;
     --wails-draggable: no-drag;
   }
 

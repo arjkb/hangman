@@ -23,7 +23,6 @@ body,
   margin: 0;
   width: 100%;
   min-height: 100%;
-  overflow-x: hidden;
   overflow-y: auto;
   background:
     radial-gradient(circle at 18% 14%, rgba(230, 179, 90, 0.11), transparent 42%),

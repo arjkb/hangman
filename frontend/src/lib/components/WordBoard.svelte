@@ -28,8 +28,9 @@
     return groups;
   });
 
-  const isCompact = $derived(tiles.length > 26);
-  const isDense = $derived(tiles.length > 38);
+  const maxWordLength = $derived(words.reduce((max, word) => Math.max(max, word.length), 0));
+  const isCompact = $derived(tiles.length > 26 || maxWordLength > 11);
+  const isDense = $derived(tiles.length > 38 || maxWordLength > 14);
 
   const boardSummary = $derived.by(() => {
     if (tiles.length === 0) return 'Movie title board empty';
@@ -135,9 +136,11 @@
 
   .word {
     display: inline-flex;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
+    justify-content: center;
     align-items: center;
     gap: 6px;
+    max-width: 100%;
   }
 
   .compact .word {

@@ -626,4 +626,23 @@
     font-weight: 600;
     text-align: center;
   }
+
+  @media (max-width: 860px) {
+    .mode-strip,
+    .keyboard-wrap {
+      padding-left: 20px;
+      padding-right: 20px;
+    }
+
+    .stage {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+      padding: 8px 20px 12px;
+    }
+
+    .error-banner {
+      margin-left: 20px;
+      margin-right: 20px;
+    }
+  }
 </style>
