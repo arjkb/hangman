@@ -1,6 +1,6 @@
 # Installing Movie Hangman
 
-Movie Hangman is currently built and verified on macOS. The `build/` directory also contains Wails v3 templates for Linux and Windows, though those targets have not been verified yet.
+Movie Hangman is currently built and verified on **macOS** only. The `build/` directory also retains stock Wails v3 template scaffolding for Android, iOS, Linux, Windows, and Docker (referenced by `Taskfile.yml` / `build/Taskfile.yml`); those targets are unverified and not yet supported.
 
 ## 1. Prerequisites
 

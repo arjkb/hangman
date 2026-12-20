@@ -64,7 +64,7 @@ A desktop Hangman game built with **Go**, **Wails v3**, and **Svelte 5 (TypeScri
 │   │   │                    # ClueTray, Keyboard, RoundOverlay, GameOverPanel, DeckCompletePanel
 │   │   └── styles/app.css
 │   └── bindings/            # Auto-generated Wails v3 TypeScript bindings (do not edit)
-└── build/                   # Wails v3 platform packaging configs & assets
+└── build/                   # Wails v3 platform configs & assets (only macOS verified)
 ```
 
 ## Prerequisites
@@ -99,6 +99,10 @@ open bin/hangman.app
 ```
 
 > If you want `fnm` to switch Node versions automatically when entering this directory, add `eval "$(fnm env --use-on-cd)"` to your shell profile.
+
+## Platform Support
+
+Only **macOS** (`build/darwin/`) is currently built and verified. The remaining directories under `build/` (`android/`, `ios/`, `linux/`, `windows/`, `docker/`) are stock Wails v3 template scaffolding referenced by `Taskfile.yml` and `build/Taskfile.yml`—they are kept intact for future targets and have not been verified or tested yet.
 
 ## Movie Catalog Schema
 
