@@ -276,3 +276,167 @@ func TestDeckExhaustionDoesNotRepeatImmediately(t *testing.T) {
 		t.Fatalf("reshuffled deck immediately repeated %q", prev)
 	}
 }
+
+func TestDifficultyCutTakesEffectNextRound(t *testing.T) {
+	eng := newTestEngine(t, []movie.Movie{
+		{ID: "first", Title: "Sample One"},
+		{ID: "second", Title: "Sample: Two-Part"},
+	}, Config{MaxWrong: 6, RevealFraction: 0.25, MinHidden: 3})
+
+	view, err := eng.StartNewGame()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if view.DifficultyCut != CutMatinee || view.NextDifficultyCut != CutMatinee {
+		t.Fatalf("expected default matinee cut, got current=%s next=%s", view.DifficultyCut, view.NextDifficultyCut)
+	}
+	initialPre := len(view.PreRevealedLetters)
+	initialTiles := len(view.DisplayTitle)
+	if initialPre == 0 {
+		t.Fatalf("expected pre-revealed hints in matinee cut")
+	}
+
+	// Switch to Blind Cut mid-round: active round must remain unchanged.
+	updated, err := eng.SetDifficultyCut(CutBlind)
+	if err != nil {
+		t.Fatalf("SetDifficultyCut failed: %v", err)
+	}
+	if updated.Status != StatusPlaying {
+		t.Fatalf("expected round to remain playing, got %s", updated.Status)
+	}
+	if updated.DifficultyCut != CutMatinee {
+		t.Fatalf("expected active round cut to stay matinee, got %s", updated.DifficultyCut)
+	}
+	if updated.NextDifficultyCut != CutBlind {
+		t.Fatalf("expected next round cut to be blind_cut, got %s", updated.NextDifficultyCut)
+	}
+	if len(updated.PreRevealedLetters) != initialPre || len(updated.DisplayTitle) != initialTiles {
+		t.Fatalf("active round tiles/hints changed mid-round")
+	}
+
+	// Next movie picks up Blind Cut.
+	next, err := eng.StartNewGame()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if next.DifficultyCut != CutBlind || next.NextDifficultyCut != CutBlind {
+		t.Fatalf("expected blind_cut on next round, got current=%s next=%s", next.DifficultyCut, next.NextDifficultyCut)
+	}
+	if len(next.PreRevealedLetters) != 0 {
+		t.Fatalf("expected 0 pre-revealed hints in blind_cut, got %v", next.PreRevealedLetters)
+	}
+}
+
+func TestDirectorsCutZeroPreRevealsPunctuationVisible(t *testing.T) {
+	eng := newTestEngine(t, []movie.Movie{
+		{ID: "sample-dir", Title: "Demo: Part-2"},
+	}, Config{MaxWrong: 6, RevealFraction: 0.25, MinHidden: 3, DifficultyCut: CutDirectors})
+
+	view, err := eng.StartNewGame()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if view.DifficultyCut != CutDirectors {
+		t.Fatalf("expected directors_cut, got %s", view.DifficultyCut)
+	}
+	if len(view.PreRevealedLetters) != 0 {
+		t.Fatalf("expected 0 pre-revealed characters, got %v", view.PreRevealedLetters)
+	}
+
+	sawPunct := false
+	sawSpace := false
+	for _, tile := range view.DisplayTitle {
+		if tile.Kind == TilePunct {
+			sawPunct = true
+			if !tile.Revealed {
+				t.Fatalf("expected punctuation visible in directors_cut, got %+v", tile)
+			}
+		}
+		if tile.Kind == TileSpace {
+			sawSpace = true
+			if !tile.Revealed {
+				t.Fatalf("expected space visible in directors_cut, got %+v", tile)
+			}
+		}
+		if (tile.Kind == TileLetter || tile.Kind == TileDigit) && tile.Revealed {
+			t.Fatalf("expected guessable tile hidden at start of directors_cut, got %+v", tile)
+		}
+	}
+	if !sawPunct || !sawSpace {
+		t.Fatalf("expected punctuation and space tiles visible in directors_cut")
+	}
+}
+
+func TestBlindCutMasksPunctuationAndSpacesUntilRoundEnds(t *testing.T) {
+	eng := newTestEngine(t, []movie.Movie{
+		{ID: "sample-blind", Title: "A-B: C"},
+	}, Config{MaxWrong: 6, RevealFraction: 0.25, MinHidden: 3, DifficultyCut: CutBlind})
+
+	view, err := eng.StartNewGame()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(view.DisplayTitle) != 3 {
+		t.Fatalf("expected only 3 guessable tiles in blind_cut during play, got %d (%+v)", len(view.DisplayTitle), view.DisplayTitle)
+	}
+	for _, tile := range view.DisplayTitle {
+		if tile.Kind == TilePunct || tile.Kind == TileSpace {
+			t.Fatalf("blind_cut leaked structure tile during play: %+v", tile)
+		}
+		if tile.Revealed || tile.Char != "" {
+			t.Fatalf("blind_cut leaked tile state during play: %+v", tile)
+		}
+	}
+
+	// Winning restores full punctuation and spaces.
+	eng.Guess("A")
+	eng.Guess("B")
+	won := eng.Guess("C")
+	if won.Status != StatusWon {
+		t.Fatalf("expected won, got %s", won.Status)
+	}
+	if len(won.DisplayTitle) != len("A-B: C") {
+		t.Fatalf("expected full formatted tiles on win, got %d", len(won.DisplayTitle))
+	}
+	if won.DisplayTitle[1].Kind != TilePunct || won.DisplayTitle[1].Char != "-" {
+		t.Fatalf("expected hyphen restored on win, got %+v", won.DisplayTitle[1])
+	}
+	if won.DisplayTitle[4].Kind != TileSpace || won.DisplayTitle[4].Char != " " {
+		t.Fatalf("expected space restored on win, got %+v", won.DisplayTitle[4])
+	}
+
+	// Losing also restores full punctuation and spaces.
+	eng.StartNewGame()
+	var lost View
+	for _, ch := range []string{"Z", "X", "Q", "V", "K", "J"} {
+		lost = eng.Guess(ch)
+	}
+	if lost.Status != StatusLost {
+		t.Fatalf("expected lost, got %s", lost.Status)
+	}
+	if len(lost.DisplayTitle) != len("A-B: C") {
+		t.Fatalf("expected full formatted tiles on loss, got %d", len(lost.DisplayTitle))
+	}
+	if lost.DisplayTitle[3].Kind != TilePunct || lost.DisplayTitle[3].Char != ":" {
+		t.Fatalf("expected colon restored on loss, got %+v", lost.DisplayTitle[3])
+	}
+}
+
+func TestInvalidDifficultyCutRejected(t *testing.T) {
+	eng := newTestEngine(t, []movie.Movie{
+		{ID: "sample", Title: "Demo"},
+	}, DefaultConfig())
+
+	if _, err := eng.SetDifficultyCut(DifficultyCut("invalid")); err != ErrInvalidDifficultyCut {
+		t.Fatalf("expected ErrInvalidDifficultyCut, got %v", err)
+	}
+	if got := eng.View().NextDifficultyCut; got != CutMatinee {
+		t.Fatalf("expected nextDifficultyCut unchanged (matinee), got %s", got)
+	}
+
+	if _, err := NewEngine(stubRepo{movies: []movie.Movie{{ID: "s", Title: "Demo"}}}, Config{
+		DifficultyCut: DifficultyCut("invalid"),
+	}); err != ErrInvalidDifficultyCut {
+		t.Fatalf("expected NewEngine to reject invalid difficulty cut, got %v", err)
+	}
+}

@@ -1,12 +1,34 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { GuessResult, Status } from '../bindings/hangman/internal/game';
-  import { guessLetter, startNewGame, type GameView } from './lib/gameApi';
+  import { DifficultyCut, GuessResult, Status } from '../bindings/hangman/internal/game';
+  import { guessLetter, setDifficultyCut, startNewGame, type GameView } from './lib/gameApi';
   import StatusBar from './lib/components/StatusBar.svelte';
   import HangmanFigure from './lib/components/HangmanFigure.svelte';
   import WordBoard from './lib/components/WordBoard.svelte';
   import Keyboard from './lib/components/Keyboard.svelte';
   import RoundOverlay from './lib/components/RoundOverlay.svelte';
+
+  const CUT_OPTIONS: { id: DifficultyCut; label: string; tip: string }[] = [
+    {
+      id: DifficultyCut.CutMatinee,
+      label: 'Matinee',
+      tip: 'Starting letter hints with punctuation and spaces shown',
+    },
+    {
+      id: DifficultyCut.CutDirectors,
+      label: "Director's Cut",
+      tip: 'No starting hints; punctuation and spaces shown',
+    },
+    {
+      id: DifficultyCut.CutBlind,
+      label: 'Blind Cut',
+      tip: 'No starting hints; punctuation and spaces hidden until round ends',
+    },
+  ];
+
+  function cutLabel(cut: DifficultyCut): string {
+    return CUT_OPTIONS.find((opt) => opt.id === cut)?.label ?? 'Matinee';
+  }
 
   let game = $state<GameView | null>(null);
   let errorMsg = $state<string>('');
@@ -15,6 +37,12 @@
   const isPlaying = $derived(game?.status === Status.StatusPlaying);
   const isFinished = $derived(
     game?.status === Status.StatusWon || game?.status === Status.StatusLost
+  );
+  const isBlindPlaying = $derived(
+    isPlaying && game?.difficultyCut === DifficultyCut.CutBlind
+  );
+  const hasQueuedCut = $derived(
+    Boolean(game && isPlaying && game.nextDifficultyCut !== game.difficultyCut)
   );
 
   const feedback = $derived.by(() => {
@@ -35,6 +63,18 @@
       case GuessResult.GuessInvalid:
         return { text: 'Guess a single letter (A–Z) or digit (0–9).', tone: 'neutral' };
       default:
+        if (game.difficultyCut === DifficultyCut.CutBlind) {
+          return {
+            text: 'Blind Cut — punctuation and spaces stay hidden until the round ends.',
+            tone: 'neutral',
+          };
+        }
+        if (game.difficultyCut === DifficultyCut.CutDirectors) {
+          return {
+            text: "Director's Cut — no starting hints. Type A–Z or 0–9 to guess.",
+            tone: 'neutral',
+          };
+        }
         return { text: 'Amber tiles are starting hints. Type A–Z or 0–9 to guess.', tone: 'neutral' };
     }
   });
@@ -58,6 +98,19 @@
     errorMsg = '';
     try {
       game = await guessLetter(key);
+    } catch (err) {
+      errorMsg = err instanceof Error ? err.message : String(err);
+    } finally {
+      busy = false;
+    }
+  }
+
+  async function handleSetCut(cut: DifficultyCut) {
+    if (!game || busy || game.nextDifficultyCut === cut) return;
+    busy = true;
+    errorMsg = '';
+    try {
+      game = await setDifficultyCut(cut);
     } catch (err) {
       errorMsg = err instanceof Error ? err.message : String(err);
     } finally {
@@ -98,6 +151,35 @@
       onNewMovie={handleNewGame}
     />
 
+    <div class="mode-strip">
+      <div class="cut-control" role="group" aria-label="Difficulty cut for next movie">
+        <span class="strip-label">Cut</span>
+        <div class="segmented">
+          {#each CUT_OPTIONS as opt}
+            <button
+              type="button"
+              class={['seg-btn', { active: game.nextDifficultyCut === opt.id }]}
+              title={opt.tip}
+              aria-pressed={game.nextDifficultyCut === opt.id}
+              onclick={() => handleSetCut(opt.id)}
+            >
+              {opt.label}
+            </button>
+          {/each}
+        </div>
+      </div>
+
+      {#if hasQueuedCut}
+        <span class="queued-note">
+          Next movie: <strong>{cutLabel(game.nextDifficultyCut)}</strong>
+        </span>
+      {:else if game.difficultyCut !== DifficultyCut.CutMatinee}
+        <span class="active-cut-note">
+          Active: {cutLabel(game.difficultyCut)}
+        </span>
+      {/if}
+    </div>
+
     <section class="stage">
       <HangmanFigure
         wrongCount={game.wrongCount}
@@ -107,11 +189,19 @@
 
       <div class="play-column">
         <div class="board-card">
-          <WordBoard tiles={game.displayTitle ?? []} status={game.status} />
+          <WordBoard
+            tiles={game.displayTitle ?? []}
+            status={game.status}
+            blindMode={isBlindPlaying}
+          />
           <div class="legend">
-            <span class="legend-item"><i class="swatch pre"></i>Hint</span>
+            {#if game.difficultyCut === DifficultyCut.CutMatinee}
+              <span class="legend-item"><i class="swatch pre"></i>Hint</span>
+            {/if}
             <span class="legend-item"><i class="swatch hit"></i>Guessed</span>
-            <span class="legend-item">Punctuation auto-shown</span>
+            <span class="legend-item">
+              {isBlindPlaying ? 'Punctuation & spaces hidden' : 'Punctuation auto-shown'}
+            </span>
           </div>
         </div>
 
@@ -159,6 +249,70 @@
     max-width: 1040px;
     margin: 0 auto;
     padding-bottom: 20px;
+  }
+
+  .mode-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 28px 6px;
+    min-height: 34px;
+  }
+
+  .cut-control {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .strip-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .segmented {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    gap: 2px;
+  }
+
+  .seg-btn {
+    padding: 4px 11px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .seg-btn:hover {
+    color: var(--text);
+  }
+
+  .seg-btn.active {
+    background: rgba(230, 179, 90, 0.18);
+    color: var(--accent-bright);
+    box-shadow: inset 0 0 0 1px rgba(230, 179, 90, 0.42);
+  }
+
+  .queued-note {
+    font-size: 0.76rem;
+    color: var(--accent-bright);
+  }
+
+  .active-cut-note {
+    font-size: 0.74rem;
+    color: var(--text-muted);
   }
 
   .stage {

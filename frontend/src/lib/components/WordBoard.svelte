@@ -4,9 +4,10 @@
   interface Props {
     tiles: Tile[];
     status: string;
+    blindMode?: boolean;
   }
 
-  let { tiles, status }: Props = $props();
+  let { tiles, status, blindMode = false }: Props = $props();
 
   const words = $derived.by(() => {
     const groups: Tile[][] = [];
@@ -32,32 +33,49 @@
 </script>
 
 <div
-  class={['board', { compact: isCompact, dense: isDense }]}
+  class={['board', { compact: isCompact, dense: isDense, blind: blindMode }]}
   aria-label="Movie title to guess"
 >
-  {#each words as word}
-    <div class="word">
-      {#each word as tile}
-        {#if tile.kind === TileKind.TilePunct}
-          <span class="punct">{tile.char}</span>
-        {:else}
-          <span
-            class={[
-              'tile',
-              {
-                revealed: tile.revealed && !tile.preRevealed,
-                'pre-revealed': tile.preRevealed,
-                missed: !tile.revealed && status === 'lost',
-                'hidden-tile': !tile.revealed && status === 'playing',
-              },
-            ]}
-          >
-            {tile.char || '\u00a0'}
-          </span>
-        {/if}
-      {/each}
-    </div>
-  {/each}
+  {#if blindMode}
+    {#each tiles as tile}
+      <span
+        class={[
+          'tile',
+          {
+            revealed: tile.revealed && !tile.preRevealed,
+            'pre-revealed': tile.preRevealed,
+            'hidden-tile': !tile.revealed && status === 'playing',
+          },
+        ]}
+      >
+        {tile.char || '\u00a0'}
+      </span>
+    {/each}
+  {:else}
+    {#each words as word}
+      <div class="word">
+        {#each word as tile}
+          {#if tile.kind === TileKind.TilePunct}
+            <span class="punct">{tile.char}</span>
+          {:else}
+            <span
+              class={[
+                'tile',
+                {
+                  revealed: tile.revealed && !tile.preRevealed,
+                  'pre-revealed': tile.preRevealed,
+                  missed: !tile.revealed && status === 'lost',
+                  'hidden-tile': !tile.revealed && status === 'playing',
+                },
+              ]}
+            >
+              {tile.char || '\u00a0'}
+            </span>
+          {/if}
+        {/each}
+      </div>
+    {/each}
+  {/if}
 </div>
 
 <style>
@@ -77,6 +95,19 @@
 
   .board.dense {
     gap: 10px 16px;
+  }
+
+  .board.blind {
+    gap: 8px 6px;
+    align-content: center;
+  }
+
+  .board.blind.compact {
+    gap: 7px 5px;
+  }
+
+  .board.blind.dense {
+    gap: 6px 4px;
   }
 
   .word {

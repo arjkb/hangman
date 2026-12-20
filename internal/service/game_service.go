@@ -37,3 +37,10 @@ func (s *GameService) GetState() game.View {
 	defer s.mu.Unlock()
 	return s.engine.View()
 }
+
+// SetDifficultyCut sets the difficulty cut to apply starting with the next movie.
+func (s *GameService) SetDifficultyCut(cut game.DifficultyCut) (game.View, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.engine.SetDifficultyCut(cut)
+}

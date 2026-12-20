@@ -13,7 +13,10 @@ import (
 	"hangman/internal/movie"
 )
 
-var ErrNoMovies = errors.New("movie repository contains no movies")
+var (
+	ErrNoMovies             = errors.New("movie repository contains no movies")
+	ErrInvalidDifficultyCut = errors.New("invalid difficulty cut")
+)
 
 // Engine manages pure Hangman game state without any UI or Wails dependencies.
 type Engine struct {
@@ -24,6 +27,9 @@ type Engine struct {
 	movies  []movie.Movie
 	deck    []int
 	deckPos int
+
+	roundCut DifficultyCut
+	nextCut  DifficultyCut
 
 	current     movie.Movie
 	targetChars map[rune]bool
@@ -58,6 +64,11 @@ func NewEngine(repo movie.Repository, cfg Config) (*Engine, error) {
 	if cfg.MinHidden <= 0 {
 		cfg.MinHidden = defaults.MinHidden
 	}
+	if cfg.DifficultyCut == "" {
+		cfg.DifficultyCut = defaults.DifficultyCut
+	} else if !isValidDifficultyCut(cfg.DifficultyCut) {
+		return nil, ErrInvalidDifficultyCut
+	}
 
 	rng := cfg.Rand
 	if rng == nil {
@@ -79,11 +90,23 @@ func NewEngine(repo movie.Repository, cfg Config) (*Engine, error) {
 		rng:         rng,
 		movies:      movies,
 		deck:        deck,
+		roundCut:    cfg.DifficultyCut,
+		nextCut:     cfg.DifficultyCut,
 		status:      StatusIdle,
 		targetChars: make(map[rune]bool),
 		preRevealed: make(map[rune]bool),
 		guessed:     make(map[rune]bool),
 	}, nil
+}
+
+// SetDifficultyCut queues the difficulty cut for the next movie without
+// interrupting or forfeiting the active round.
+func (e *Engine) SetDifficultyCut(cut DifficultyCut) (View, error) {
+	if !isValidDifficultyCut(cut) {
+		return View{}, ErrInvalidDifficultyCut
+	}
+	e.nextCut = cut
+	return e.View(), nil
 }
 
 // StartNewGame selects the next unseen movie (reshuffling when the deck ends),
@@ -109,9 +132,10 @@ func (e *Engine) StartNewGame() (View, error) {
 	m := e.movies[e.deck[e.deckPos]]
 	e.deckPos++
 
+	e.roundCut = e.nextCut
 	e.current = m
 	e.targetChars = extractGuessableRunes(m.Title)
-	e.preRevealed = e.pickPreRevealed(e.targetChars)
+	e.preRevealed = e.pickPreRevealed(e.targetChars, e.roundCut)
 	e.guessed = make(map[rune]bool)
 	e.status = StatusPlaying
 	e.wrongCount = 0
@@ -217,6 +241,8 @@ func (e *Engine) View() View {
 		BestStreak:         e.bestStreak,
 		CatalogSize:        len(e.movies),
 		RemainingInDeck:    len(e.deck) - e.deckPos,
+		DifficultyCut:      e.roundCut,
+		NextDifficultyCut:  e.nextCut,
 	}
 
 	if e.status == StatusWon || e.status == StatusLost {
@@ -232,10 +258,14 @@ func (e *Engine) buildTiles() []Tile {
 		return []Tile{}
 	}
 
+	hideStructure := e.roundCut == CutBlind && e.status == StatusPlaying
 	tiles := make([]Tile, 0, len(e.current.Title))
 	for _, r := range e.current.Title {
 		kind := classifyRune(r)
 		if kind == TileSpace || kind == TilePunct {
+			if hideStructure {
+				continue
+			}
 			tiles = append(tiles, Tile{
 				Char:        string(r),
 				Kind:        kind,
@@ -264,9 +294,9 @@ func (e *Engine) buildTiles() []Tile {
 	return tiles
 }
 
-func (e *Engine) pickPreRevealed(targets map[rune]bool) map[rune]bool {
+func (e *Engine) pickPreRevealed(targets map[rune]bool, cut DifficultyCut) map[rune]bool {
 	out := make(map[rune]bool)
-	if e.cfg.RevealFraction == 0 {
+	if cut != CutMatinee || e.cfg.RevealFraction == 0 {
 		return out
 	}
 
@@ -352,4 +382,13 @@ func classifyRune(r rune) TileKind {
 
 func isGuessableRune(u rune) bool {
 	return (u >= 'A' && u <= 'Z') || (u >= '0' && u <= '9')
+}
+
+func isValidDifficultyCut(cut DifficultyCut) bool {
+	switch cut {
+	case CutMatinee, CutDirectors, CutBlind:
+		return true
+	default:
+		return false
+	}
 }

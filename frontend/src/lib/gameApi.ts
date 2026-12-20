@@ -1,5 +1,5 @@
 import { GameService } from '../../bindings/hangman/internal/service';
-import type { View } from '../../bindings/hangman/internal/game';
+import type { DifficultyCut, View } from '../../bindings/hangman/internal/game';
 
 export type GameView = View;
 
@@ -13,4 +13,8 @@ export async function guessLetter(letter: string): Promise<GameView> {
 
 export async function getState(): Promise<GameView> {
   return GameService.GetState();
+}
+
+export async function setDifficultyCut(cut: DifficultyCut): Promise<GameView> {
+  return GameService.SetDifficultyCut(cut);
 }

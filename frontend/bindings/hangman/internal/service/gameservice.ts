@@ -29,6 +29,13 @@ export function GuessLetter(letter: string): $CancellablePromise<game$0.View> {
 }
 
 /**
+ * SetDifficultyCut sets the difficulty cut to apply starting with the next movie.
+ */
+export function SetDifficultyCut(cut: game$0.DifficultyCut): $CancellablePromise<game$0.View> {
+    return $Call.ByID(1118731239, cut);
+}
+
+/**
  * StartNewGame begins a new round with the next movie in the shuffled deck.
  */
 export function StartNewGame(): $CancellablePromise<game$0.View> {

@@ -43,11 +43,21 @@ type Tile struct {
 	PreRevealed bool     `json:"preRevealed"`
 }
 
+// DifficultyCut controls starting hints and structural visibility per round.
+type DifficultyCut string
+
+const (
+	CutMatinee   DifficultyCut = "matinee"
+	CutDirectors DifficultyCut = "directors_cut"
+	CutBlind     DifficultyCut = "blind_cut"
+)
+
 // Config controls Hangman rules.
 type Config struct {
 	MaxWrong       int
 	RevealFraction float64
 	MinHidden      int
+	DifficultyCut  DifficultyCut
 	Rand           *rand.Rand
 }
 
@@ -57,6 +67,7 @@ func DefaultConfig() Config {
 		MaxWrong:       6,
 		RevealFraction: 0.25,
 		MinHidden:      3,
+		DifficultyCut:  CutMatinee,
 	}
 }
 
@@ -77,8 +88,10 @@ type View struct {
 	Losses             int         `json:"losses"`
 	Streak             int         `json:"streak"`
 	BestStreak         int         `json:"bestStreak"`
-	CatalogSize        int         `json:"catalogSize"`
-	RemainingInDeck    int         `json:"remainingInDeck"`
-	Answer             string      `json:"answer,omitempty"`
-	Year               int         `json:"year,omitempty"`
+	CatalogSize        int           `json:"catalogSize"`
+	RemainingInDeck    int           `json:"remainingInDeck"`
+	DifficultyCut      DifficultyCut `json:"difficultyCut"`
+	NextDifficultyCut  DifficultyCut `json:"nextDifficultyCut"`
+	Answer             string        `json:"answer,omitempty"`
+	Year               int           `json:"year,omitempty"`
 }
