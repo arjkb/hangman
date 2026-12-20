@@ -103,6 +103,7 @@
         role="radio"
         aria-checked={theme === opt.id}
         aria-label={opt.fullName}
+        aria-describedby={`gallows-tip-${opt.id}`}
         title={opt.tip}
         tabindex={theme === opt.id ? 0 : -1}
         class={['theme-btn', { active: theme === opt.id }]}
@@ -110,9 +111,11 @@
         onkeydown={(e) => handleThemeKeyDown(e, i)}
       >
         {opt.label}
+        <span id={`gallows-tip-${opt.id}`} class="sr-only">{opt.tip}</span>
       </button>
     {/each}
   </div>
+  <p class="theme-tip">{activeOption.tip}</p>
 </div>
 
 <style>
@@ -216,5 +219,13 @@
     background: rgba(230, 179, 90, 0.18);
     color: var(--accent-bright);
     border-color: rgba(230, 179, 90, 0.55);
+  }
+
+  .theme-tip {
+    margin: -4px 0 0;
+    font-size: 0.7rem;
+    line-height: 1.3;
+    text-align: center;
+    color: var(--text-muted);
   }
 </style>

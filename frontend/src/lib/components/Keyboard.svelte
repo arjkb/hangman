@@ -55,6 +55,9 @@
           aria-label={keyLabel(key)}
         >
           {key}
+          {#if keyState(key) === 'hit'}
+            <span class="key-mark" aria-hidden="true">✓</span>
+          {/if}
         </button>
       {/each}
     </div>
@@ -80,6 +83,7 @@
   }
 
   .key {
+    position: relative;
     min-width: 44px;
     height: 44px;
     padding: 0 10px;
@@ -113,10 +117,20 @@
     cursor: default;
   }
 
+  .key-mark {
+    position: absolute;
+    top: 2px;
+    right: 4px;
+    font-size: 0.62rem;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--hit);
+  }
+
   .key.pre {
     background: rgba(230, 179, 90, 0.16);
     border-color: rgba(230, 179, 90, 0.5);
-    border-bottom-color: var(--accent);
+    border-bottom: 3px double var(--accent);
     color: var(--accent-bright);
     cursor: default;
   }

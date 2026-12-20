@@ -87,6 +87,7 @@
   let game = $state<GameView | null>(null);
   let errorMsg = $state<string>('');
   let busy = $state<boolean>(false);
+  let focusedCutId = $state<DifficultyCut | null>(null);
   let playAgainBtn = $state<HTMLButtonElement | null>(null);
   let shufflePlayBtn = $state<HTMLButtonElement | null>(null);
 
@@ -110,6 +111,32 @@
   const hasQueuedCut = $derived(
     Boolean(game && game.nextDifficultyCut !== game.difficultyCut)
   );
+  const displayedCutTip = $derived.by(() => {
+    const id = focusedCutId ?? game?.nextDifficultyCut;
+    return CUT_OPTIONS.find((opt) => opt.id === id)?.tip ?? '';
+  });
+
+  const outcomeAnnouncement = $derived.by(() => {
+    if (!game) return '';
+    const titleWithYear = game.answer
+      ? `${game.answer}${game.year ? ` (${game.year})` : ''}`
+      : '';
+    if (game.deckComplete) {
+      const skippedPart = game.skipped > 0 ? `, ${game.skipped} skipped` : '';
+      const header = titleWithYear ? `Round finished: ${titleWithYear}. ` : '';
+      return `${header}Deck complete! ${game.wins} wins, ${game.losses} losses${skippedPart}, ${winRate}% win rate, best streak ${game.bestStreak}.`;
+    }
+    if (game.status === Status.StatusWon && titleWithYear) {
+      return `You won! The movie is ${titleWithYear}.`;
+    }
+    if (game.status === Status.StatusLost && titleWithYear) {
+      if (game.gameMode === GameMode.ModeSurvival) {
+        return `Game over. The movie was ${titleWithYear}. You solved ${game.survivalRun} ${game.survivalRun === 1 ? 'movie' : 'movies'}. Best run: ${game.bestSurvivalRun}.`;
+      }
+      return `You lost. The movie was ${titleWithYear}.`;
+    }
+    return '';
+  });
 
   const feedback = $derived.by(() => {
     if (!game) return { text: '', tone: 'neutral' };
@@ -244,6 +271,10 @@
 </script>
 
 <main class="shell">
+  <p class="sr-only" role="status" aria-live="polite" aria-atomic="true">
+    {outcomeAnnouncement}
+  </p>
+
   {#if game && errorMsg}
     <p class="error-banner" role="alert">Something went wrong: {errorMsg}</p>
   {/if}
@@ -285,10 +316,14 @@
               type="button"
               class={['seg-btn', { active: game.nextDifficultyCut === opt.id }]}
               title={opt.tip}
+              aria-describedby={`cut-tip-${opt.id}`}
               aria-pressed={game.nextDifficultyCut === opt.id}
+              onfocus={() => (focusedCutId = opt.id)}
+              onblur={() => (focusedCutId = null)}
               onclick={() => handleSetCut(opt.id)}
             >
               {opt.label}
+              <span id={`cut-tip-${opt.id}`} class="sr-only">{opt.tip}</span>
             </button>
           {/each}
         </div>
@@ -309,6 +344,10 @@
           Mode: <strong>{modeLabel(game.gameMode)}</strong>
         </span>
       </div>
+
+      {#if displayedCutTip}
+        <p class="cut-tip">{displayedCutTip}</p>
+      {/if}
     </div>
 
     <section class="stage" aria-label="Game board">
@@ -580,6 +619,13 @@
   .mode-pill strong {
     color: var(--text);
     font-weight: 600;
+  }
+
+  .cut-tip {
+    flex-basis: 100%;
+    margin: 0;
+    font-size: 0.74rem;
+    color: var(--text-muted);
   }
 
   .stage {

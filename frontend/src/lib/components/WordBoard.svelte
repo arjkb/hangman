@@ -58,7 +58,6 @@
   role="group"
   aria-label={boardSummary}
 >
-  <span class="sr-only">{boardSummary}</span>
   {#if blindMode}
     {#each tiles as tile}
       <span
