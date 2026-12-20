@@ -100,8 +100,7 @@ func LoadJSONBytes(raw []byte) (*JSONStore, error) {
 				return nil, fmt.Errorf("movie %q clue[%d]: duplicate level %d", m.ID, ci, c.Level)
 			}
 			seenLevels[c.Level] = true
-			clueType := strings.TrimSpace(c.Type)
-			if !validClueTypes[clueType] {
+			if !validClueTypes[c.Type] {
 				return nil, fmt.Errorf("movie %q clue[%d]: invalid type %q", m.ID, ci, c.Type)
 			}
 			if strings.TrimSpace(c.Text) == "" {
