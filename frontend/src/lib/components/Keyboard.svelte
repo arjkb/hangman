@@ -26,6 +26,19 @@
     if (preSet.has(key)) return 'pre';
     return 'idle';
   }
+
+  function keyLabel(key: string): string {
+    switch (keyState(key)) {
+      case 'hit':
+        return `${key}, correct`;
+      case 'miss':
+        return `${key}, not in title`;
+      case 'pre':
+        return `${key}, starting hint`;
+      default:
+        return `Guess ${key}`;
+    }
+  }
 </script>
 
 <div class="keyboard" role="group" aria-label="On-screen keyboard">
@@ -37,7 +50,7 @@
           class={['key', keyState(key)]}
           disabled={disabled || keyState(key) !== 'idle'}
           onclick={() => onGuess(key)}
-          aria-label={`Guess ${key}`}
+          aria-label={keyLabel(key)}
         >
           {key}
         </button>
@@ -107,17 +120,16 @@
   }
 
   .key.miss {
-    background: rgba(224, 108, 101, 0.1);
-    border-color: rgba(224, 108, 101, 0.28);
-    border-bottom-color: rgba(224, 108, 101, 0.38);
+    background: rgba(240, 138, 132, 0.1);
+    border-color: rgba(240, 138, 132, 0.36);
+    border-bottom-color: rgba(240, 138, 132, 0.5);
     color: var(--miss);
-    opacity: 0.55;
     text-decoration: line-through;
     cursor: default;
   }
 
   .key:disabled:not(.hit):not(.pre):not(.miss) {
-    opacity: 0.4;
+    opacity: 0.5;
     cursor: default;
   }
 </style>

@@ -16,8 +16,11 @@
     viewBox="0 0 220 230"
     class="gallows"
     role="img"
-    aria-label={`Hangman figure: ${wrongCount} of ${maxWrong} wrong guesses`}
+    aria-labelledby="gallows-title"
   >
+    <title id="gallows-title">
+      Hangman figure: {wrongCount} of {maxWrong} wrong guesses used
+    </title>
     <!-- Base & Gallows -->
     <g class="frame" stroke-linecap="round" stroke-linejoin="round">
       <line x1="28" y1="208" x2="122" y2="208" />

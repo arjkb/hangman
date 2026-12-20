@@ -30,15 +30,39 @@
 
   const isCompact = $derived(tiles.length > 26);
   const isDense = $derived(tiles.length > 38);
+
+  const boardSummary = $derived.by(() => {
+    if (tiles.length === 0) return 'Movie title board empty';
+    if (status === 'won' || status === 'lost') {
+      return `Movie title: ${tiles.map((t) => t.char).join('')}`;
+    }
+    if (blindMode) {
+      const chars = tiles.map((t) => (t.revealed ? t.char : 'blank')).join(', ');
+      return `Blind cut movie title, ${tiles.length} characters, punctuation and spaces hidden: ${chars}`;
+    }
+    const describedWords = words.map((word, index) => {
+      const chars = word
+        .map((t) => {
+          if (t.kind === TileKind.TilePunct) return t.char;
+          return t.revealed ? t.char : 'blank';
+        })
+        .join(', ');
+      return `Word ${index + 1}: ${chars}`;
+    });
+    return `Movie title, ${words.length} ${words.length === 1 ? 'word' : 'words'}. ${describedWords.join('. ')}`;
+  });
 </script>
 
 <div
   class={['board', { compact: isCompact, dense: isDense, blind: blindMode }]}
-  aria-label="Movie title to guess"
+  role="group"
+  aria-label={boardSummary}
 >
+  <span class="sr-only">{boardSummary}</span>
   {#if blindMode}
     {#each tiles as tile}
       <span
+        aria-hidden="true"
         class={[
           'tile',
           {
@@ -53,7 +77,7 @@
     {/each}
   {:else}
     {#each words as word}
-      <div class="word">
+      <div class="word" aria-hidden="true">
         {#each word as tile}
           {#if tile.kind === TileKind.TilePunct}
             <span class="punct">{tile.char}</span>
@@ -157,24 +181,24 @@
   }
 
   .tile.pre-revealed {
-    background: rgba(230, 179, 90, 0.12);
-    border-color: rgba(230, 179, 90, 0.42);
-    border-bottom-color: var(--accent);
+    background: rgba(230, 179, 90, 0.14);
+    border-color: rgba(230, 179, 90, 0.5);
+    border-bottom: 3px double var(--accent);
     color: var(--accent-bright);
   }
 
   .tile.revealed {
     background: rgba(78, 201, 140, 0.12);
-    border-color: rgba(78, 201, 140, 0.42);
-    border-bottom-color: var(--hit);
+    border-color: rgba(78, 201, 140, 0.45);
+    border-bottom: 3px solid var(--hit);
     color: var(--text);
     animation: flipIn 0.22s ease-out;
   }
 
   .tile.missed {
-    background: rgba(224, 108, 101, 0.12);
-    border-color: rgba(224, 108, 101, 0.4);
-    border-bottom-color: var(--miss);
+    background: rgba(240, 138, 132, 0.12);
+    border-color: rgba(240, 138, 132, 0.45);
+    border-bottom: 3px dashed var(--miss);
     color: var(--miss);
   }
 

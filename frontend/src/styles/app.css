@@ -1,13 +1,13 @@
 :root {
   --bg: #0f1219;
   --surface: rgba(24, 29, 41, 0.86);
-  --border: rgba(255, 255, 255, 0.09);
+  --border: rgba(255, 255, 255, 0.12);
   --text: #f4efe6;
-  --text-muted: #98a2b3;
+  --text-muted: #a1abbc;
   --accent: #e6b35a;
   --accent-bright: #f4cf86;
   --hit: #4ec98c;
-  --miss: #e06c65;
+  --miss: #f08a84;
   color-scheme: dark;
   font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto,
     sans-serif;
@@ -22,8 +22,9 @@ body,
 #app {
   margin: 0;
   width: 100%;
-  height: 100%;
-  overflow: hidden;
+  min-height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
   background:
     radial-gradient(circle at 18% 14%, rgba(230, 179, 90, 0.11), transparent 42%),
     radial-gradient(circle at 82% 85%, rgba(78, 120, 201, 0.09), transparent 46%),
@@ -31,6 +32,40 @@ body,
   color: var(--text);
 }
 
+#app {
+  display: flex;
+  flex-direction: column;
+}
+
 button {
   font-family: inherit;
+}
+
+button:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--accent-bright);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

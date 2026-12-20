@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import {
     DifficultyCut,
     GameMode,
@@ -70,6 +70,7 @@
   let game = $state<GameView | null>(null);
   let errorMsg = $state<string>('');
   let busy = $state<boolean>(false);
+  let playAgainBtn = $state<HTMLButtonElement | null>(null);
 
   const isIdle = $derived(game?.status === Status.StatusIdle);
   const isPlaying = $derived(game?.status === Status.StatusPlaying);
@@ -100,8 +101,13 @@
     switch (game.lastGuessResult) {
       case GuessResult.GuessHit:
         return { text: `Nice! "${game.lastGuess}" is in the title.`, tone: 'hit' };
-      case GuessResult.GuessMiss:
-        return { text: `Nope — "${game.lastGuess}" isn't in the title.`, tone: 'miss' };
+      case GuessResult.GuessMiss: {
+        const left = Math.max(0, game.maxWrong - game.wrongCount);
+        return {
+          text: `Nope — "${game.lastGuess}" isn't in the title. ${left} ${left === 1 ? 'guess' : 'guesses'} left.`,
+          tone: 'miss',
+        };
+      }
       case GuessResult.GuessDuplicate:
         return { text: `"${game.lastGuess}" is already revealed.`, tone: 'accent' };
       case GuessResult.GuessInvalid:
@@ -234,6 +240,12 @@
     }
   }
 
+  $effect(() => {
+    if (isSurvivalGameOver) {
+      void tick().then(() => playAgainBtn?.focus());
+    }
+  });
+
   onMount(() => {
     void handleLoadState();
     window.addEventListener('keydown', onKeyDown);
@@ -300,7 +312,7 @@
       </div>
     </div>
 
-    <section class="stage">
+    <section class="stage" aria-label="Game board">
       <HangmanFigure
         wrongCount={game.wrongCount}
         maxWrong={game.maxWrong}
@@ -348,11 +360,11 @@
       </div>
     </section>
 
-    <section class="keyboard-wrap">
+    <section class="keyboard-wrap" aria-label={isSurvivalGameOver ? 'Game over summary' : 'Letter keyboard'}>
       {#if isSurvivalGameOver}
-        <div class="gameover-panel" role="alert">
+        <div class="gameover-panel" role="alert" aria-labelledby="gameover-heading">
           <div class="gameover-copy">
-            <span class="gameover-badge">Game Over</span>
+            <h2 id="gameover-heading" class="gameover-badge">Game Over</h2>
             <p class="gameover-summary">
               You solved <strong>{game.survivalRun}</strong>
               {game.survivalRun === 1 ? 'movie' : 'movies'} · Best run:
@@ -366,7 +378,7 @@
             <button type="button" class="gameover-menu-btn" onclick={handleReturnToMenu}>
               Change Mode
             </button>
-            <button type="button" class="play-again-btn" onclick={handleNewGame}>
+            <button bind:this={playAgainBtn} type="button" class="play-again-btn" onclick={handleNewGame}>
               Play Again
             </button>
           </div>
@@ -382,7 +394,7 @@
       {/if}
     </section>
   {:else if errorMsg}
-    <div class="loading error">
+    <div class="loading error" role="alert">
       <p>Could not start game: {errorMsg}</p>
       <button type="button" onclick={handleNewGame}>Retry</button>
     </div>
@@ -395,7 +407,8 @@
   .shell {
     display: flex;
     flex-direction: column;
-    height: 100%;
+    min-height: 100vh;
+    width: 100%;
     max-width: 1040px;
     margin: 0 auto;
     padding-bottom: 20px;
@@ -588,6 +601,7 @@
   }
 
   .gameover-badge {
+    margin: 0;
     font-size: 1.55rem;
     font-weight: 900;
     letter-spacing: 0.08em;

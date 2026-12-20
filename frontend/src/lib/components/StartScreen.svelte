@@ -30,6 +30,32 @@
     onSelectMode,
     onStart,
   }: Props = $props();
+
+  let cutButtons = $state<(HTMLButtonElement | null)[]>([]);
+  let modeButtons = $state<(HTMLButtonElement | null)[]>([]);
+
+  function handleRadioKeyDown<T extends string>(
+    event: KeyboardEvent,
+    options: Option<T>[],
+    currentIndex: number,
+    onSelect: (id: T) => void,
+    refs: (HTMLButtonElement | null)[]
+  ) {
+    let nextIndex = -1;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+      nextIndex = (currentIndex + 1) % options.length;
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+      nextIndex = (currentIndex - 1 + options.length) % options.length;
+    } else if (event.key === 'Home') {
+      nextIndex = 0;
+    } else if (event.key === 'End') {
+      nextIndex = options.length - 1;
+    }
+    if (nextIndex === -1) return;
+    event.preventDefault();
+    onSelect(options[nextIndex].id);
+    refs[nextIndex]?.focus();
+  }
 </script>
 
 <section class="start-screen" aria-label="Game setup">
@@ -45,14 +71,17 @@
     <div class="group" role="radiogroup" aria-label="Difficulty cut">
       <span class="group-label">Difficulty Cut</span>
       <div class="option-grid three">
-        {#each cutOptions as opt}
+        {#each cutOptions as opt, i}
           <button
+            bind:this={cutButtons[i]}
             type="button"
             role="radio"
             aria-checked={selectedCut === opt.id}
+            tabindex={selectedCut === opt.id ? 0 : -1}
             class={['option-card', { active: selectedCut === opt.id }]}
             disabled={busy}
             onclick={() => onSelectCut(opt.id)}
+            onkeydown={(e) => handleRadioKeyDown(e, cutOptions, i, onSelectCut, cutButtons)}
           >
             <span class="option-title">{opt.label}</span>
             <span class="option-desc">{opt.description}</span>
@@ -64,14 +93,17 @@
     <div class="group" role="radiogroup" aria-label="Game mode">
       <span class="group-label">Mode</span>
       <div class="option-grid two">
-        {#each modeOptions as opt}
+        {#each modeOptions as opt, i}
           <button
+            bind:this={modeButtons[i]}
             type="button"
             role="radio"
             aria-checked={selectedMode === opt.id}
+            tabindex={selectedMode === opt.id ? 0 : -1}
             class={['option-card', { active: selectedMode === opt.id }]}
             disabled={busy}
             onclick={() => onSelectMode(opt.id)}
+            onkeydown={(e) => handleRadioKeyDown(e, modeOptions, i, onSelectMode, modeButtons)}
           >
             <span class="option-title">{opt.label}</span>
             <span class="option-desc">{opt.description}</span>

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
+
   interface Props {
     status: 'won' | 'lost';
     answer: string;
@@ -48,9 +50,21 @@
     }
     return status === 'won' ? 'You guessed it!' : 'Better luck next reel';
   });
+
+  let nextBtn = $state<HTMLButtonElement | null>(null);
+
+  onMount(() => {
+    if (!isSurvivalGameOver) {
+      nextBtn?.focus();
+    }
+  });
 </script>
 
-<div class={['result-banner', { won: status === 'won', lost: status === 'lost' }]}>
+<div
+  class={['result-banner', { won: status === 'won', lost: status === 'lost' }]}
+  role="region"
+  aria-label={status === 'won' ? 'Round won summary' : 'Round lost summary'}
+>
   <div class="info">
     <p class="eyebrow-row">
       <span class="eyebrow">{eyebrow}</span>
@@ -72,7 +86,7 @@
   </div>
 
   {#if !isSurvivalGameOver}
-    <button type="button" class="next-btn" onclick={onNext}>
+    <button bind:this={nextBtn} type="button" class="next-btn" onclick={onNext}>
       Next Movie
       <span class="hint">Enter</span>
     </button>

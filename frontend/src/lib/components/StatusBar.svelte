@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { tick } from 'svelte';
+
   interface Props {
     roundNumber: number;
     wins: number;
@@ -30,6 +32,8 @@
   }: Props = $props();
 
   let confirmingMenu = $state(false);
+  let menuButton = $state<HTMLButtonElement | null>(null);
+  let stayButton = $state<HTMLButtonElement | null>(null);
 
   const isSurvival = $derived(gameMode === 'survival');
   const showBestRun = $derived(isSurvival || bestSurvivalRun > 0);
@@ -38,17 +42,32 @@
     isSurvival && status !== 'lost' && (status === 'playing' || survivalRun > 0)
   );
 
-  function handleMenuClick() {
+  async function handleMenuClick() {
     if (needsMenuConfirm) {
       confirmingMenu = true;
+      await tick();
+      stayButton?.focus();
       return;
     }
     onMenu();
   }
 
+  async function cancelLeave() {
+    confirmingMenu = false;
+    await tick();
+    menuButton?.focus();
+  }
+
   function confirmLeave() {
     confirmingMenu = false;
     onMenu();
+  }
+
+  function handleConfirmKeyDown(event: KeyboardEvent) {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      void cancelLeave();
+    }
   }
 
   $effect(() => {
@@ -61,7 +80,7 @@
 
 <header class="topbar">
   <div class="brand">
-    <span class="badge">🎬</span>
+    <span class="badge" aria-hidden="true">🎬</span>
     <div>
       <h1>Movie Hangman</h1>
       <p class="subtitle">
@@ -74,7 +93,7 @@
     </div>
   </div>
 
-  <div class="stats">
+  <div class="stats" role="region" aria-label="Session stats and actions">
     {#if isSurvival}
       <div class="stat">
         <span class="label">Run</span>
@@ -107,13 +126,26 @@
     {#if confirmingMenu}
       <div class="confirm-pill" role="group" aria-label="Confirm leaving survival run">
         <span>End run?</span>
-        <button type="button" class="confirm-yes" onclick={confirmLeave}>Leave</button>
-        <button type="button" class="confirm-no" onclick={() => (confirmingMenu = false)}>
+        <button
+          type="button"
+          class="confirm-yes"
+          onclick={confirmLeave}
+          onkeydown={handleConfirmKeyDown}
+        >
+          Leave
+        </button>
+        <button
+          bind:this={stayButton}
+          type="button"
+          class="confirm-no"
+          onclick={cancelLeave}
+          onkeydown={handleConfirmKeyDown}
+        >
           Stay
         </button>
       </div>
     {:else}
-      <button type="button" class="menu-btn" onclick={handleMenuClick}>
+      <button bind:this={menuButton} type="button" class="menu-btn" onclick={handleMenuClick}>
         Menu
       </button>
     {/if}
