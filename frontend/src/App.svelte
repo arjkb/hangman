@@ -189,9 +189,28 @@
   const handleRevealClue = () =>
     run(revealNextClue, Boolean(game && isPlaying && game.canRevealClue));
 
+  const INTERACTIVE_SELECTOR =
+    'button, a, input, select, textarea, [role="button"], [role="radio"]';
+
+  function isInteractiveTarget(target: EventTarget | null): Element | null {
+    if (!(target instanceof Element)) return null;
+    return target.closest(INTERACTIVE_SELECTOR);
+  }
+
   function onKeyDown(event: KeyboardEvent) {
     if (event.metaKey || event.ctrlKey || event.altKey) return;
     if (isSurvivalGameOver || isDeckComplete) return;
+
+    const interactive = isInteractiveTarget(event.target);
+    if (event.key === 'Enter' || event.key === ' ') {
+      const isStartScreenRadioEnter =
+        isIdle &&
+        event.key === 'Enter' &&
+        interactive?.getAttribute('role') === 'radio' &&
+        Boolean(interactive.closest('.start-screen'));
+      if (interactive && !isStartScreenRadioEnter) return;
+    }
+
     if (isIdle && event.key === 'Enter') {
       event.preventDefault();
       void handleNewGame();
@@ -225,6 +244,10 @@
 </script>
 
 <main class="shell">
+  {#if game && errorMsg}
+    <p class="error-banner" role="alert">Something went wrong: {errorMsg}</p>
+  {/if}
+
   {#if game && isIdle && !isDeckComplete}
     <StartScreen
       selectedCut={game.nextDifficultyCut}
@@ -437,7 +460,7 @@
           correctLetters={game.correctLetters ?? []}
           wrongLetters={game.wrongLetters ?? []}
           preRevealedLetters={game.preRevealedLetters ?? []}
-          disabled={!isPlaying || busy}
+          disabled={!isPlaying}
           onGuess={handleGuess}
         />
       {/if}
@@ -445,7 +468,7 @@
   {:else if errorMsg}
     <div class="loading error" role="alert">
       <p>Could not start game: {errorMsg}</p>
-      <button type="button" onclick={handleNewGame}>Retry</button>
+      <button type="button" onclick={handleLoadState}>Retry</button>
     </div>
   {:else}
     <div class="loading">Loading movies…</div>
@@ -822,5 +845,17 @@
 
   .loading.error {
     color: var(--miss);
+  }
+
+  .error-banner {
+    margin: 12px 28px 0;
+    padding: 9px 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(240, 138, 132, 0.5);
+    background: rgba(240, 138, 132, 0.12);
+    color: var(--miss);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-align: center;
   }
 </style>

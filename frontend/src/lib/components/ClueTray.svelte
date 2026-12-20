@@ -65,8 +65,10 @@
           <button
             type="button"
             class="clue-btn"
-            disabled={busy}
-            onclick={onReveal}
+            aria-disabled={busy ? 'true' : undefined}
+            onclick={() => {
+              if (!busy) onReveal();
+            }}
           >
             Reveal {nextLabel} Clue (−{costText})
           </button>
@@ -142,13 +144,13 @@
     transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
   }
 
-  .clue-btn:hover:not(:disabled) {
+  .clue-btn:hover:not([aria-disabled='true']) {
     background: rgba(230, 179, 90, 0.24);
     border-color: var(--accent-bright);
     transform: translateY(-1px);
   }
 
-  .clue-btn:disabled {
+  .clue-btn[aria-disabled='true'] {
     cursor: not-allowed;
     color: var(--text-muted);
     border-color: var(--border);

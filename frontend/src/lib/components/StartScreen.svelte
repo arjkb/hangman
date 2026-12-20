@@ -51,14 +51,14 @@
     } else if (event.key === 'End') {
       nextIndex = options.length - 1;
     }
-    if (nextIndex === -1) return;
+    if (busy || nextIndex === -1) return;
     event.preventDefault();
     onSelect(options[nextIndex].id);
     refs[nextIndex]?.focus();
   }
 </script>
 
-<section class="start-screen" aria-label="Game setup">
+<section class="start-screen" aria-label="Game setup" aria-busy={busy ? 'true' : undefined}>
   <div class="hero">
     <span class="badge" aria-hidden="true">🎬</span>
     <h1>Movie Hangman</h1>
@@ -79,8 +79,10 @@
             aria-checked={selectedCut === opt.id}
             tabindex={selectedCut === opt.id ? 0 : -1}
             class={['option-card', { active: selectedCut === opt.id }]}
-            disabled={busy}
-            onclick={() => onSelectCut(opt.id)}
+            aria-disabled={busy ? 'true' : undefined}
+            onclick={() => {
+              if (!busy) onSelectCut(opt.id);
+            }}
             onkeydown={(e) => handleRadioKeyDown(e, cutOptions, i, onSelectCut, cutButtons)}
           >
             <span class="option-title">{opt.label}</span>
@@ -101,8 +103,10 @@
             aria-checked={selectedMode === opt.id}
             tabindex={selectedMode === opt.id ? 0 : -1}
             class={['option-card', { active: selectedMode === opt.id }]}
-            disabled={busy}
-            onclick={() => onSelectMode(opt.id)}
+            aria-disabled={busy ? 'true' : undefined}
+            onclick={() => {
+              if (!busy) onSelectMode(opt.id);
+            }}
             onkeydown={(e) => handleRadioKeyDown(e, modeOptions, i, onSelectMode, modeButtons)}
           >
             <span class="option-title">{opt.label}</span>
@@ -113,7 +117,14 @@
     </div>
 
     <div class="actions">
-      <button type="button" class="start-btn" disabled={busy} onclick={onStart}>
+      <button
+        type="button"
+        class="start-btn"
+        aria-disabled={busy ? 'true' : undefined}
+        onclick={() => {
+          if (!busy) onStart();
+        }}
+      >
         Start Game
         <span class="hint">Enter</span>
       </button>
@@ -218,7 +229,7 @@
     transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.1s ease;
   }
 
-  .option-card:hover:not(:disabled) {
+  .option-card:hover:not([aria-disabled='true']) {
     border-color: rgba(230, 179, 90, 0.38);
     background: rgba(255, 255, 255, 0.055);
   }
@@ -229,7 +240,7 @@
     box-shadow: inset 0 0 0 1px rgba(230, 179, 90, 0.28);
   }
 
-  .option-card:disabled {
+  .option-card[aria-disabled='true'] {
     opacity: 0.65;
     cursor: default;
   }
@@ -271,12 +282,12 @@
     transition: background-color 0.15s ease, transform 0.1s ease;
   }
 
-  .start-btn:hover:not(:disabled) {
+  .start-btn:hover:not([aria-disabled='true']) {
     background: var(--accent-bright);
     transform: translateY(-1px);
   }
 
-  .start-btn:disabled {
+  .start-btn[aria-disabled='true'] {
     opacity: 0.65;
     cursor: default;
   }

@@ -48,8 +48,10 @@
         <button
           type="button"
           class={['key', keyState(key)]}
-          disabled={disabled || keyState(key) !== 'idle'}
-          onclick={() => onGuess(key)}
+          aria-disabled={disabled || keyState(key) !== 'idle' ? 'true' : undefined}
+          onclick={() => {
+            if (!disabled && keyState(key) === 'idle') onGuess(key);
+          }}
           aria-label={keyLabel(key)}
         >
           {key}
@@ -93,13 +95,13 @@
     user-select: none;
   }
 
-  .key:hover:not(:disabled) {
+  .key:hover:not([aria-disabled='true']) {
     background: #283146;
     border-color: rgba(230, 179, 90, 0.5);
     transform: translateY(-1px);
   }
 
-  .key:active:not(:disabled) {
+  .key:active:not([aria-disabled='true']) {
     transform: translateY(1px);
   }
 
@@ -128,7 +130,7 @@
     cursor: default;
   }
 
-  .key:disabled:not(.hit):not(.pre):not(.miss) {
+  .key[aria-disabled='true']:not(.hit):not(.pre):not(.miss) {
     opacity: 0.5;
     cursor: default;
   }
