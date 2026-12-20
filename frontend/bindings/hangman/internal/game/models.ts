@@ -103,10 +103,13 @@ export interface View {
     "roundNumber": number;
     "wins": number;
     "losses": number;
+    "skipped": number;
     "streak": number;
     "bestStreak": number;
     "catalogSize": number;
     "remainingInDeck": number;
+    "deckComplete": boolean;
+    "deckReshuffled": boolean;
     "difficultyCut": DifficultyCut;
     "nextDifficultyCut": DifficultyCut;
     "gameMode": GameMode;

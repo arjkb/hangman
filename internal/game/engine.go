@@ -26,9 +26,10 @@ type Engine struct {
 	cfg  Config
 	rng  *rand.Rand
 
-	movies  []movie.Movie
-	deck    []int
-	deckPos int
+	movies         []movie.Movie
+	deck           []int
+	deckPos        int
+	deckReshuffled bool
 
 	roundCut  DifficultyCut
 	nextCut   DifficultyCut
@@ -53,6 +54,7 @@ type Engine struct {
 	roundNumber int
 	wins        int
 	losses      int
+	skipped     int
 	streak      int
 	bestStreak  int
 }
@@ -142,6 +144,10 @@ func (e *Engine) SetGameMode(mode GameMode) (View, error) {
 // ReturnToMenu exits the active round/run back to the idle setup screen while
 // keeping the deck position, bestSurvivalRun, and current cut/mode selections.
 func (e *Engine) ReturnToMenu() View {
+	if e.status == StatusPlaying && e.roundMode == ModeStandard {
+		e.skipped++
+		e.streak = 0
+	}
 	e.status = StatusIdle
 	e.current = movie.Movie{}
 	e.targetChars = make(map[rune]bool)
@@ -153,6 +159,7 @@ func (e *Engine) ReturnToMenu() View {
 	e.lastGuess = ""
 	e.survivalRun = 0
 	e.survivalBonusEarned = false
+	e.deckReshuffled = false
 	e.roundMode = e.nextMode
 	e.roundCut = e.nextCut
 	return e.View()
@@ -175,6 +182,7 @@ func (e *Engine) startMovie(allowContinue bool) (View, error) {
 		return View{}, ErrNoMovies
 	}
 
+	reshuffled := false
 	if e.deckPos >= len(e.deck) {
 		lastIdx := e.deck[len(e.deck)-1]
 		e.rng.Shuffle(len(e.deck), func(i, j int) {
@@ -186,6 +194,7 @@ func (e *Engine) startMovie(allowContinue bool) (View, error) {
 			e.deck[0], e.deck[swapWith] = e.deck[swapWith], e.deck[0]
 		}
 		e.deckPos = 0
+		reshuffled = true
 	}
 
 	m := e.movies[e.deck[e.deckPos]]
@@ -199,6 +208,18 @@ func (e *Engine) startMovie(allowContinue bool) (View, error) {
 		prevMode == ModeSurvival &&
 		prevStatus == StatusWon
 
+	if reshuffled && e.nextMode == ModeStandard {
+		e.roundNumber = 0
+		e.wins = 0
+		e.losses = 0
+		e.skipped = 0
+		e.streak = 0
+		e.bestStreak = 0
+	} else if prevStatus == StatusPlaying && prevMode == ModeStandard {
+		e.skipped++
+		e.streak = 0
+	}
+
 	e.roundCut = e.nextCut
 	e.roundMode = e.nextMode
 	e.current = m
@@ -210,6 +231,7 @@ func (e *Engine) startMovie(allowContinue bool) (View, error) {
 	e.lastResult = GuessNone
 	e.lastGuess = ""
 	e.roundNumber++
+	e.deckReshuffled = e.roundMode == ModeSurvival && continuingSurvival && reshuffled
 
 	if e.roundMode == ModeSurvival && continuingSurvival {
 		if e.survivalBonusEarned && e.wrongCount > 0 {
@@ -221,6 +243,7 @@ func (e *Engine) startMovie(allowContinue bool) (View, error) {
 		if e.roundMode == ModeSurvival && prevMode == ModeSurvival && (prevStatus == StatusLost || !allowContinue) {
 			e.wins = 0
 			e.losses = 0
+			e.skipped = 0
 			e.streak = 0
 			e.bestStreak = 0
 		}
@@ -318,24 +341,32 @@ func (e *Engine) View() View {
 	}
 	sort.Strings(preRevealedList)
 
+	deckComplete := e.roundMode == ModeStandard &&
+		len(e.deck) > 0 &&
+		e.deckPos >= len(e.deck) &&
+		(e.status == StatusWon || e.status == StatusLost)
+
 	view := View{
-		Status:             e.status,
-		DisplayTitle:       tiles,
-		GuessedLetters:     guessedList,
-		PreRevealedLetters: preRevealedList,
-		CorrectLetters:     correctList,
-		WrongLetters:       wrongList,
-		WrongCount:         e.wrongCount,
-		MaxWrong:           e.cfg.MaxWrong,
-		LastGuessResult:    e.lastResult,
-		LastGuess:          e.lastGuess,
-		RoundNumber:        e.roundNumber,
-		Wins:               e.wins,
-		Losses:             e.losses,
-		Streak:             e.streak,
-		BestStreak:         e.bestStreak,
+		Status:              e.status,
+		DisplayTitle:        tiles,
+		GuessedLetters:      guessedList,
+		PreRevealedLetters:  preRevealedList,
+		CorrectLetters:      correctList,
+		WrongLetters:        wrongList,
+		WrongCount:          e.wrongCount,
+		MaxWrong:            e.cfg.MaxWrong,
+		LastGuessResult:     e.lastResult,
+		LastGuess:           e.lastGuess,
+		RoundNumber:         e.roundNumber,
+		Wins:                e.wins,
+		Losses:              e.losses,
+		Skipped:             e.skipped,
+		Streak:              e.streak,
+		BestStreak:          e.bestStreak,
 		CatalogSize:         len(e.movies),
 		RemainingInDeck:     len(e.deck) - e.deckPos,
+		DeckComplete:        deckComplete,
+		DeckReshuffled:      e.deckReshuffled,
 		DifficultyCut:       e.roundCut,
 		NextDifficultyCut:   e.nextCut,
 		GameMode:            e.roundMode,

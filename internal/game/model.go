@@ -93,13 +93,16 @@ type View struct {
 	MaxWrong           int         `json:"maxWrong"`
 	LastGuessResult    GuessResult `json:"lastGuessResult"`
 	LastGuess          string      `json:"lastGuess"`
-	RoundNumber        int         `json:"roundNumber"`
-	Wins               int         `json:"wins"`
-	Losses             int         `json:"losses"`
-	Streak             int         `json:"streak"`
+	RoundNumber         int           `json:"roundNumber"`
+	Wins                int           `json:"wins"`
+	Losses              int           `json:"losses"`
+	Skipped             int           `json:"skipped"`
+	Streak              int           `json:"streak"`
 	BestStreak         int         `json:"bestStreak"`
 	CatalogSize         int           `json:"catalogSize"`
 	RemainingInDeck     int           `json:"remainingInDeck"`
+	DeckComplete        bool          `json:"deckComplete"`
+	DeckReshuffled      bool          `json:"deckReshuffled"`
 	DifficultyCut       DifficultyCut `json:"difficultyCut"`
 	NextDifficultyCut   DifficultyCut `json:"nextDifficultyCut"`
 	GameMode            GameMode      `json:"gameMode"`

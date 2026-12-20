@@ -705,3 +705,202 @@ func TestGameModeLockedInGameAndMenuReset(t *testing.T) {
 		t.Fatalf("expected NewEngine to reject invalid game mode, got %v", err)
 	}
 }
+
+func TestStandardDeckCompleteAndResetOnReplay(t *testing.T) {
+	eng := newTestEngine(t, []movie.Movie{
+		{ID: "one", Title: "Ab"},
+		{ID: "two", Title: "Cd"},
+		{ID: "three", Title: "Ef"},
+	}, Config{
+		MaxWrong:       6,
+		RevealFraction: 0,
+		DifficultyCut:  CutDirectors,
+		GameMode:       ModeStandard,
+	})
+
+	// Rounds 1 and 2: win both, deck not yet complete.
+	for round := 1; round <= 2; round++ {
+		v, err := eng.StartNewGame()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if v.DeckComplete {
+			t.Fatalf("round %d should not mark deck complete while playing", round)
+		}
+		for r := range eng.targetChars {
+			v = eng.Guess(string(r))
+			if v.Status == StatusWon {
+				break
+			}
+		}
+		if v.Status != StatusWon || v.DeckComplete {
+			t.Fatalf("round %d unexpected win/deckComplete: status=%s complete=%v", round, v.Status, v.DeckComplete)
+		}
+	}
+
+	// Round 3 (last card): DeckComplete stays false while playing, becomes true on finish (loss).
+	v, err := eng.StartNewGame()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v.RemainingInDeck != 0 || v.DeckComplete {
+		t.Fatalf("expected remaining=0 and complete=false while playing last movie, got rem=%d complete=%v",
+			v.RemainingInDeck, v.DeckComplete)
+	}
+	for _, ch := range []string{"Z", "X", "Q", "V", "B", "K"} {
+		v = eng.Guess(ch)
+		if v.Status == StatusLost {
+			break
+		}
+	}
+	if v.Status != StatusLost || !v.DeckComplete || v.Wins != 2 || v.Losses != 1 || v.BestStreak != 2 {
+		t.Fatalf("expected deck complete summary wins=2 losses=1 bestStreak=2, got status=%s complete=%v wins=%d losses=%d bestStreak=%d",
+			v.Status, v.DeckComplete, v.Wins, v.Losses, v.BestStreak)
+	}
+
+	// Starting again reshuffles and resets Standard scorecard for the new pass.
+	v, err = eng.StartNewRun()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v.DeckComplete || v.DeckReshuffled || v.RoundNumber != 1 || v.Wins != 0 || v.Losses != 0 || v.Streak != 0 || v.BestStreak != 0 {
+		t.Fatalf("expected fresh Standard deck after replay, got %+v", v)
+	}
+}
+
+func TestSurvivalDeckReshufflesWithoutEndingRun(t *testing.T) {
+	eng := newTestEngine(t, []movie.Movie{
+		{ID: "one", Title: "Ab"},
+		{ID: "two", Title: "Cd"},
+	}, Config{
+		MaxWrong:       6,
+		RevealFraction: 0,
+		DifficultyCut:  CutDirectors,
+		GameMode:       ModeSurvival,
+	})
+
+	var lastAnswer string
+	for i := 0; i < 2; i++ {
+		v, err := eng.StartNewGame()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if v.DeckReshuffled {
+			t.Fatalf("unexpected DeckReshuffled before deck ended on movie %d", i+1)
+		}
+		for r := range eng.targetChars {
+			v = eng.Guess(string(r))
+			if v.Status == StatusWon {
+				lastAnswer = v.Answer
+				break
+			}
+		}
+		if v.DeckComplete {
+			t.Fatalf("survival mode must never set DeckComplete")
+		}
+		if i == 1 && v.RemainingInDeck != 0 {
+			t.Fatalf("expected remaining=0 after final movie, got %d", v.RemainingInDeck)
+		}
+	}
+
+	// Movie 3 reshuffles transparently, preserves run, flags DeckReshuffled, and avoids repeating movie 2.
+	v, err := eng.StartNewGame()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !v.DeckReshuffled || v.DeckComplete || v.SurvivalRun != 2 || v.WrongCount != 0 {
+		t.Fatalf("expected reshuffled continuing survival run, got reshuffled=%v complete=%v run=%d wrong=%d",
+			v.DeckReshuffled, v.DeckComplete, v.SurvivalRun, v.WrongCount)
+	}
+	for r := range eng.targetChars {
+		v = eng.Guess(string(r))
+		if v.Status == StatusWon {
+			break
+		}
+	}
+	if strings.EqualFold(v.Answer, lastAnswer) {
+		t.Fatalf("reshuffled survival deck immediately repeated %q", lastAnswer)
+	}
+
+	// Movie 4 clears the DeckReshuffled flag.
+	v, err = eng.StartNewGame()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v.DeckReshuffled || v.SurvivalRun != 3 {
+		t.Fatalf("expected DeckReshuffled cleared on movie 4, got reshuffled=%v run=%d", v.DeckReshuffled, v.SurvivalRun)
+	}
+}
+
+func TestStandardSkippedMoviesTrackedAndResetStreak(t *testing.T) {
+	eng := newTestEngine(t, []movie.Movie{
+		{ID: "one", Title: "Ab"},
+		{ID: "two", Title: "Cd"},
+		{ID: "three", Title: "Ef"},
+		{ID: "four", Title: "Gh"},
+	}, Config{
+		MaxWrong:       6,
+		RevealFraction: 0,
+		DifficultyCut:  CutDirectors,
+		GameMode:       ModeStandard,
+	})
+
+	// Round 1: win (streak = 1, skipped = 0).
+	if _, err := eng.StartNewGame(); err != nil {
+		t.Fatal(err)
+	}
+	var v View
+	for r := range eng.targetChars {
+		v = eng.Guess(string(r))
+		if v.Status == StatusWon {
+			break
+		}
+	}
+	if v.Wins != 1 || v.Streak != 1 || v.Skipped != 0 {
+		t.Fatalf("round 1 unexpected state: wins=%d streak=%d skipped=%d", v.Wins, v.Streak, v.Skipped)
+	}
+
+	// Round 2: start then skip mid-round via StartNewRun (skipped = 1, streak = 0).
+	if _, err := eng.StartNewGame(); err != nil {
+		t.Fatal(err)
+	}
+	v, err := eng.StartNewRun()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v.Skipped != 1 || v.Streak != 0 || v.BestStreak != 1 {
+		t.Fatalf("expected skipped=1 streak=0 bestStreak=1 after mid-round skip, got skipped=%d streak=%d bestStreak=%d",
+			v.Skipped, v.Streak, v.BestStreak)
+	}
+
+	// Round 3 (already started above): exit to menu mid-round (skipped = 2, streak = 0).
+	v = eng.ReturnToMenu()
+	if v.Skipped != 2 || v.Streak != 0 {
+		t.Fatalf("expected skipped=2 after leaving mid-round to menu, got skipped=%d streak=%d", v.Skipped, v.Streak)
+	}
+
+	// Round 4: resume and lose to complete deck (wins=1, losses=1, skipped=2).
+	if _, err := eng.StartNewGame(); err != nil {
+		t.Fatal(err)
+	}
+	for _, ch := range []string{"Z", "X", "Q", "V", "B", "K"} {
+		v = eng.Guess(ch)
+		if v.Status == StatusLost {
+			break
+		}
+	}
+	if !v.DeckComplete || v.Wins != 1 || v.Losses != 1 || v.Skipped != 2 || v.BestStreak != 1 {
+		t.Fatalf("unexpected deck complete state: complete=%v wins=%d losses=%d skipped=%d bestStreak=%d",
+			v.DeckComplete, v.Wins, v.Losses, v.Skipped, v.BestStreak)
+	}
+
+	// Replay resets skipped count back to 0.
+	v, err = eng.StartNewRun()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v.Skipped != 0 || v.Wins != 0 || v.Losses != 0 || v.RoundNumber != 1 {
+		t.Fatalf("expected skipped reset on replay, got skipped=%d wins=%d losses=%d round=%d",
+			v.Skipped, v.Wins, v.Losses, v.RoundNumber)
+	}
+}

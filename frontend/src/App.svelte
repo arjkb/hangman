@@ -71,6 +71,7 @@
   let errorMsg = $state<string>('');
   let busy = $state<boolean>(false);
   let playAgainBtn = $state<HTMLButtonElement | null>(null);
+  let shufflePlayBtn = $state<HTMLButtonElement | null>(null);
 
   const isIdle = $derived(game?.status === Status.StatusIdle);
   const isPlaying = $derived(game?.status === Status.StatusPlaying);
@@ -80,6 +81,12 @@
   const isSurvivalGameOver = $derived(
     Boolean(game && game.status === Status.StatusLost && game.gameMode === GameMode.ModeSurvival)
   );
+  const isDeckComplete = $derived(Boolean(game?.deckComplete));
+  const winRate = $derived.by(() => {
+    if (!game) return 0;
+    const total = game.wins + game.losses + game.skipped;
+    return total > 0 ? Math.round((game.wins / total) * 100) : 0;
+  });
   const isBlindPlaying = $derived(
     isPlaying && game?.difficultyCut === DifficultyCut.CutBlind
   );
@@ -89,6 +96,9 @@
 
   const feedback = $derived.by(() => {
     if (!game) return { text: '', tone: 'neutral' };
+    if (game.deckComplete) {
+      return { text: 'Deck complete! Review your final score below.', tone: 'hit' };
+    }
     if (game.status === Status.StatusWon) {
       return { text: 'Solved! Press Enter or click Next Movie.', tone: 'hit' };
     }
@@ -222,7 +232,7 @@
 
   function onKeyDown(event: KeyboardEvent) {
     if (event.metaKey || event.ctrlKey || event.altKey) return;
-    if (isSurvivalGameOver) return;
+    if (isSurvivalGameOver || isDeckComplete) return;
     if (isIdle && event.key === 'Enter') {
       event.preventDefault();
       void handleNewGame();
@@ -243,6 +253,8 @@
   $effect(() => {
     if (isSurvivalGameOver) {
       void tick().then(() => playAgainBtn?.focus());
+    } else if (isDeckComplete) {
+      void tick().then(() => shufflePlayBtn?.focus());
     }
   });
 
@@ -301,6 +313,11 @@
       </div>
 
       <div class="strip-right">
+        {#if game.gameMode === GameMode.ModeSurvival && game.deckReshuffled && isPlaying}
+          <span class="reshuffled-pill" role="status">
+            <span aria-hidden="true">✓</span> Deck cleared — reshuffled
+          </span>
+        {/if}
         {#if hasQueuedCut}
           <span class="queued-note">
             Next movie: <strong>{cutLabel(game.nextDifficultyCut)}</strong>
@@ -350,6 +367,8 @@
             survivalRun={game.survivalRun}
             bestSurvivalRun={game.bestSurvivalRun}
             survivalBonusEarned={game.survivalBonusEarned}
+            deckComplete={isDeckComplete}
+            remainingInDeck={game.remainingInDeck}
             onNext={handleNewGame}
           />
         {:else}
@@ -360,7 +379,14 @@
       </div>
     </section>
 
-    <section class="keyboard-wrap" aria-label={isSurvivalGameOver ? 'Game over summary' : 'Letter keyboard'}>
+    <section
+      class="keyboard-wrap"
+      aria-label={isSurvivalGameOver
+        ? 'Game over summary'
+        : isDeckComplete
+          ? 'Deck complete summary'
+          : 'Letter keyboard'}
+    >
       {#if isSurvivalGameOver}
         <div class="gameover-panel" role="alert" aria-labelledby="gameover-heading">
           <div class="gameover-copy">
@@ -380,6 +406,57 @@
             </button>
             <button bind:this={playAgainBtn} type="button" class="play-again-btn" onclick={handleNewGame}>
               Play Again
+            </button>
+          </div>
+        </div>
+      {:else if isDeckComplete}
+        <div class="deck-complete-panel" role="region" aria-labelledby="deck-complete-heading">
+          <div class="gameover-copy">
+            <h2 id="deck-complete-heading" class="deck-complete-badge">Deck Complete</h2>
+            <p class="gameover-summary">
+              {#if game.skipped > 0}
+                You played <strong>{game.wins + game.losses}</strong> and skipped
+                <strong>{game.skipped}</strong> of <strong>{game.catalogSize}</strong> titles.
+              {:else}
+                You finished all <strong>{game.catalogSize}</strong> titles.
+              {/if}
+            </p>
+            <div class="final-stats" role="group" aria-label="Final deck scores">
+              <span class="final-stat">
+                <span class="final-stat-label">Wins</span>
+                <strong class="final-stat-value hit">{game.wins}</strong>
+              </span>
+              <span class="final-stat">
+                <span class="final-stat-label">Losses</span>
+                <strong class="final-stat-value miss">{game.losses}</strong>
+              </span>
+              {#if game.skipped > 0}
+                <span class="final-stat">
+                  <span class="final-stat-label">Skipped</span>
+                  <strong class="final-stat-value muted">{game.skipped}</strong>
+                </span>
+              {/if}
+              <span class="final-stat">
+                <span class="final-stat-label">Win Rate</span>
+                <strong class="final-stat-value accent">{winRate}%</strong>
+              </span>
+              <span class="final-stat">
+                <span class="final-stat-label">Best Streak</span>
+                <strong class="final-stat-value accent">{game.bestStreak}</strong>
+              </span>
+            </div>
+          </div>
+          <div class="gameover-actions">
+            <button type="button" class="gameover-menu-btn" onclick={handleReturnToMenu}>
+              Change Mode
+            </button>
+            <button
+              bind:this={shufflePlayBtn}
+              type="button"
+              class="play-again-btn"
+              onclick={handleNewRun}
+            >
+              Shuffle &amp; Play Again
             </button>
           </div>
         </div>
@@ -478,6 +555,20 @@
   .queued-note {
     font-size: 0.74rem;
     color: var(--accent-bright);
+    white-space: nowrap;
+  }
+
+  .reshuffled-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 9px;
+    border: 1px solid rgba(78, 201, 140, 0.5);
+    background: rgba(78, 201, 140, 0.14);
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: #b6f2d4;
     white-space: nowrap;
   }
 
@@ -608,6 +699,76 @@
     text-transform: uppercase;
     color: var(--miss);
     line-height: 1.1;
+  }
+
+  .deck-complete-panel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px 22px;
+    padding: 22px 26px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, rgba(78, 201, 140, 0.16), rgba(24, 29, 41, 0.94));
+    border: 1px solid rgba(78, 201, 140, 0.5);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.32);
+    animation: fadeRise 0.24s ease-out;
+  }
+
+  .deck-complete-badge {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 900;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--hit);
+    line-height: 1.1;
+  }
+
+  .final-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  .final-stat {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 9px;
+    background: rgba(15, 18, 25, 0.55);
+    border: 1px solid var(--border);
+  }
+
+  .final-stat-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .final-stat-value {
+    font-size: 0.95rem;
+    font-weight: 800;
+  }
+
+  .final-stat-value.hit {
+    color: var(--hit);
+  }
+
+  .final-stat-value.miss {
+    color: var(--miss);
+  }
+
+  .final-stat-value.accent {
+    color: var(--accent-bright);
+  }
+
+  .final-stat-value.muted {
+    color: var(--text);
   }
 
   .gameover-summary {

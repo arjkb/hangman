@@ -13,6 +13,8 @@
     survivalRun: number;
     bestSurvivalRun: number;
     survivalBonusEarned: boolean;
+    deckComplete?: boolean;
+    remainingInDeck?: number;
     onNext: () => void;
   }
 
@@ -28,11 +30,15 @@
     survivalRun,
     bestSurvivalRun,
     survivalBonusEarned,
+    deckComplete = false,
+    remainingInDeck = 0,
     onNext,
   }: Props = $props();
 
   const isSurvival = $derived(gameMode === 'survival');
   const isSurvivalGameOver = $derived(isSurvival && status === 'lost');
+  const hideNextButton = $derived(isSurvivalGameOver || deckComplete);
+  const survivalDeckCleared = $derived(isSurvival && status === 'won' && remainingInDeck === 0);
   const carryoverRemaining = $derived(
     Math.min(maxWrong, Math.max(0, maxWrong - wrongCount + (survivalBonusEarned ? 1 : 0)))
   );
@@ -54,7 +60,7 @@
   let nextBtn = $state<HTMLButtonElement | null>(null);
 
   onMount(() => {
-    if (!isSurvivalGameOver) {
+    if (!hideNextButton) {
       nextBtn?.focus();
     }
   });
@@ -76,16 +82,18 @@
     </h2>
     <p class="meta">
       {#if isSurvival && status === 'won'}
-        Carryover: {carryoverRemaining}/{maxWrong} guesses{#if survivalBonusEarned}&nbsp;<span class="bonus">(+1 flawless bonus)</span>{/if}
+        Carryover: {carryoverRemaining}/{maxWrong} guesses{#if survivalBonusEarned}&nbsp;<span class="bonus">(+1 flawless bonus)</span>{/if}{#if survivalDeckCleared}&nbsp;<span class="bonus">· Deck cleared — next movie reshuffles!</span>{/if}
       {:else if isSurvival && status === 'lost'}
         Best run: {bestSurvivalRun}
+      {:else if deckComplete}
+        Final movie of the deck
       {:else}
         Streak: {streak} · Best streak: {bestStreak}
       {/if}
     </p>
   </div>
 
-  {#if !isSurvivalGameOver}
+  {#if !hideNextButton}
     <button bind:this={nextBtn} type="button" class="next-btn" onclick={onNext}>
       Next Movie
       <span class="hint">Enter</span>
