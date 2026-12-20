@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount, tick } from 'svelte';
+  import { onMount } from 'svelte';
   import {
     DifficultyCut,
     GameMode,
@@ -31,13 +31,13 @@
   import ClueTray from './lib/components/ClueTray.svelte';
   import Keyboard from './lib/components/Keyboard.svelte';
   import RoundOverlay from './lib/components/RoundOverlay.svelte';
+  import GameOverPanel from './lib/components/GameOverPanel.svelte';
+  import DeckCompletePanel from './lib/components/DeckCompletePanel.svelte';
 
   let game = $state<GameView | null>(null);
   let errorMsg = $state<string>('');
   let busy = $state<boolean>(false);
   let focusedCutId = $state<DifficultyCut | null>(null);
-  let playAgainBtn = $state<HTMLButtonElement | null>(null);
-  let shufflePlayBtn = $state<HTMLButtonElement | null>(null);
 
   const isIdle = $derived(game?.status === Status.StatusIdle);
   const modeOptions = $derived(buildModeOptions(game?.maxWrong ?? 6));
@@ -204,14 +204,6 @@
     }
   }
 
-  $effect(() => {
-    if (isSurvivalGameOver) {
-      void tick().then(() => playAgainBtn?.focus());
-    } else if (isDeckComplete) {
-      void tick().then(() => shufflePlayBtn?.focus());
-    }
-  });
-
   onMount(() => {
     void handleLoadState();
     window.addEventListener('keydown', onKeyDown);
@@ -372,79 +364,24 @@
           : 'Letter keyboard'}
     >
       {#if isSurvivalGameOver}
-        <div class="gameover-panel" role="alert" aria-labelledby="gameover-heading">
-          <div class="gameover-copy">
-            <h2 id="gameover-heading" class="gameover-badge">Game Over</h2>
-            <p class="gameover-summary">
-              You solved <strong>{game.survivalRun}</strong>
-              {game.survivalRun === 1 ? 'movie' : 'movies'} · Best run:
-              <strong>{game.bestSurvivalRun}</strong>
-            </p>
-            <p class="gameover-note">
-              Play Again starts fresh with {game.maxWrong}
-              {game.maxWrong === 1 ? 'guess' : 'guesses'} and resets your current run.
-            </p>
-          </div>
-          <div class="gameover-actions">
-            <button type="button" class="gameover-menu-btn" onclick={handleReturnToMenu}>
-              Change Mode
-            </button>
-            <button bind:this={playAgainBtn} type="button" class="play-again-btn" onclick={handleNewGame}>
-              Play Again
-            </button>
-          </div>
-        </div>
+        <GameOverPanel
+          survivalRun={game.survivalRun}
+          bestSurvivalRun={game.bestSurvivalRun}
+          maxWrong={game.maxWrong}
+          onChangeMode={handleReturnToMenu}
+          onPlayAgain={handleNewGame}
+        />
       {:else if isDeckComplete}
-        <div class="deck-complete-panel" role="region" aria-labelledby="deck-complete-heading">
-          <div class="gameover-copy">
-            <h2 id="deck-complete-heading" class="deck-complete-badge">Deck Complete</h2>
-            <p class="gameover-summary">
-              {#if game.skipped > 0}
-                You played <strong>{game.wins + game.losses}</strong> and skipped
-                <strong>{game.skipped}</strong> of <strong>{game.catalogSize}</strong> titles.
-              {:else}
-                You finished all <strong>{game.catalogSize}</strong> titles.
-              {/if}
-            </p>
-            <div class="final-stats" role="group" aria-label="Final deck scores">
-              <span class="final-stat">
-                <span class="final-stat-label">Wins</span>
-                <strong class="final-stat-value hit">{game.wins}</strong>
-              </span>
-              <span class="final-stat">
-                <span class="final-stat-label">Losses</span>
-                <strong class="final-stat-value miss">{game.losses}</strong>
-              </span>
-              {#if game.skipped > 0}
-                <span class="final-stat">
-                  <span class="final-stat-label">Skipped</span>
-                  <strong class="final-stat-value muted">{game.skipped}</strong>
-                </span>
-              {/if}
-              <span class="final-stat">
-                <span class="final-stat-label">Win Rate</span>
-                <strong class="final-stat-value accent">{winRate}%</strong>
-              </span>
-              <span class="final-stat">
-                <span class="final-stat-label">Best Streak</span>
-                <strong class="final-stat-value accent">{game.bestStreak}</strong>
-              </span>
-            </div>
-          </div>
-          <div class="gameover-actions">
-            <button type="button" class="gameover-menu-btn" onclick={handleReturnToMenu}>
-              Change Mode
-            </button>
-            <button
-              bind:this={shufflePlayBtn}
-              type="button"
-              class="play-again-btn"
-              onclick={handleNewRun}
-            >
-              Shuffle &amp; Play Again
-            </button>
-          </div>
-        </div>
+        <DeckCompletePanel
+          wins={game.wins}
+          losses={game.losses}
+          skipped={game.skipped}
+          catalogSize={game.catalogSize}
+          {winRate}
+          bestStreak={game.bestStreak}
+          onChangeMode={handleReturnToMenu}
+          onShufflePlayAgain={handleNewRun}
+        />
       {:else}
         <Keyboard
           correctLetters={game.correctLetters ?? []}
@@ -662,172 +599,6 @@
 
   .keyboard-wrap {
     padding: 0 28px;
-  }
-
-  .gameover-panel {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-    padding: 24px 28px;
-    border-radius: 18px;
-    background: linear-gradient(135deg, rgba(224, 108, 101, 0.16), rgba(24, 29, 41, 0.94));
-    border: 1px solid rgba(224, 108, 101, 0.5);
-    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.32);
-    animation: fadeRise 0.24s ease-out;
-  }
-
-  .gameover-copy {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .gameover-badge {
-    margin: 0;
-    font-size: 1.55rem;
-    font-weight: 900;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--miss);
-    line-height: 1.1;
-  }
-
-  .deck-complete-panel {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 18px 22px;
-    padding: 22px 26px;
-    border-radius: 18px;
-    background: linear-gradient(135deg, rgba(78, 201, 140, 0.16), rgba(24, 29, 41, 0.94));
-    border: 1px solid rgba(78, 201, 140, 0.5);
-    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.32);
-    animation: fadeRise 0.24s ease-out;
-  }
-
-  .deck-complete-badge {
-    margin: 0;
-    font-size: 1.5rem;
-    font-weight: 900;
-    letter-spacing: 0.07em;
-    text-transform: uppercase;
-    color: var(--hit);
-    line-height: 1.1;
-  }
-
-  .final-stats {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 4px;
-  }
-
-  .final-stat {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 6px;
-    padding: 5px 10px;
-    border-radius: 9px;
-    background: rgba(15, 18, 25, 0.55);
-    border: 1px solid var(--border);
-  }
-
-  .final-stat-label {
-    font-size: 0.7rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--text-muted);
-  }
-
-  .final-stat-value {
-    font-size: 0.95rem;
-    font-weight: 800;
-  }
-
-  .final-stat-value.hit {
-    color: var(--hit);
-  }
-
-  .final-stat-value.miss {
-    color: var(--miss);
-  }
-
-  .final-stat-value.accent {
-    color: var(--accent-bright);
-  }
-
-  .final-stat-value.muted {
-    color: var(--text);
-  }
-
-  .gameover-summary {
-    margin: 0;
-    font-size: 1rem;
-    color: var(--text);
-  }
-
-  .gameover-note {
-    margin: 0;
-    font-size: 0.8rem;
-    color: var(--text-muted);
-  }
-
-  .gameover-actions {
-    flex-shrink: 0;
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .gameover-menu-btn {
-    padding: 13px 18px;
-    border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    background: rgba(255, 255, 255, 0.05);
-    color: var(--text);
-    font-size: 0.9rem;
-    font-weight: 600;
-    cursor: pointer;
-    white-space: nowrap;
-    transition: background-color 0.15s ease, border-color 0.15s ease;
-  }
-
-  .gameover-menu-btn:hover {
-    background: rgba(255, 255, 255, 0.1);
-    border-color: rgba(255, 255, 255, 0.28);
-  }
-
-  .play-again-btn {
-    flex-shrink: 0;
-    padding: 13px 24px;
-    border-radius: 12px;
-    border: none;
-    background: var(--accent);
-    color: #15120c;
-    font-size: 0.95rem;
-    font-weight: 800;
-    cursor: pointer;
-    white-space: nowrap;
-    transition: background-color 0.15s ease, transform 0.1s ease;
-  }
-
-  .play-again-btn:hover {
-    background: var(--accent-bright);
-    transform: translateY(-1px);
-  }
-
-  @keyframes fadeRise {
-    from {
-      opacity: 0;
-      transform: translateY(8px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
   }
 
   .loading {
