@@ -1677,3 +1677,101 @@ func TestStartMovieTransitions(t *testing.T) {
 		})
 	}
 }
+
+func TestViewDerivedFields(t *testing.T) {
+	catalog := []movie.Movie{
+		{ID: "sample-one", Title: "Ab"},
+		{ID: "sample-two", Title: "Cd"},
+		{ID: "sample-three", Title: "Ef"},
+	}
+
+	// Standard mode: MinGuessesForClue is always ClueCost + 1; CarryoverRemaining stays 0.
+	std := newTestEngine(t, catalog, Config{
+		MaxWrong:       6,
+		RevealFraction: 0,
+		DifficultyCut:  CutDirectors,
+		GameMode:       ModeStandard,
+	})
+	v := std.View()
+	if v.MinGuessesForClue != defaultClueCost+1 || v.CarryoverRemaining != 0 {
+		t.Fatalf("standard idle derived fields mismatch: min=%d carryover=%d", v.MinGuessesForClue, v.CarryoverRemaining)
+	}
+	v, _ = std.StartNewGame()
+	if v.MinGuessesForClue != defaultClueCost+1 || v.CarryoverRemaining != 0 {
+		t.Fatalf("standard playing derived fields mismatch: min=%d carryover=%d", v.MinGuessesForClue, v.CarryoverRemaining)
+	}
+	for r := range std.targetChars {
+		v = std.Guess(string(r))
+		if v.Status == StatusWon {
+			break
+		}
+	}
+	if v.CarryoverRemaining != 0 || v.MinGuessesForClue != defaultClueCost+1 {
+		t.Fatalf("standard win derived fields mismatch: min=%d carryover=%d", v.MinGuessesForClue, v.CarryoverRemaining)
+	}
+
+	// Survival mode: CarryoverRemaining reflects remaining guesses + flawless bonus capped at MaxWrong.
+	surv := newTestEngine(t, catalog, Config{
+		MaxWrong:       6,
+		RevealFraction: 0,
+		DifficultyCut:  CutDirectors,
+		GameMode:       ModeSurvival,
+	})
+	v, _ = surv.StartNewGame()
+	if v.CarryoverRemaining != 0 || v.MinGuessesForClue != defaultClueCost+1 {
+		t.Fatalf("survival playing derived fields mismatch: min=%d carryover=%d", v.MinGuessesForClue, v.CarryoverRemaining)
+	}
+
+	// Round 1: win with 2 wrong guesses -> carryover = 6 - 2 = 4 (no flawless bonus).
+	surv.Guess("Z")
+	surv.Guess("X")
+	for r := range surv.targetChars {
+		v = surv.Guess(string(r))
+		if v.Status == StatusWon {
+			break
+		}
+	}
+	if v.Status != StatusWon || v.SurvivalBonusEarned || v.CarryoverRemaining != 4 {
+		t.Fatalf("survival round 1 expected carryover=4 bonus=false, got status=%s bonus=%v carryover=%d",
+			v.Status, v.SurvivalBonusEarned, v.CarryoverRemaining)
+	}
+
+	// Round 2: flawless win while carrying 2 wrong -> bonus earned, carryover = 6 - 2 + 1 = 5.
+	v, _ = surv.StartNewGame()
+	for r := range surv.targetChars {
+		v = surv.Guess(string(r))
+		if v.Status == StatusWon {
+			break
+		}
+	}
+	if v.Status != StatusWon || !v.SurvivalBonusEarned || v.CarryoverRemaining != 5 {
+		t.Fatalf("survival round 2 expected carryover=5 bonus=true, got status=%s bonus=%v carryover=%d",
+			v.Status, v.SurvivalBonusEarned, v.CarryoverRemaining)
+	}
+
+	// Round 3: flawless win while carrying 1 wrong -> bonus earned, carryover capped at MaxWrong (6).
+	v, _ = surv.StartNewGame()
+	for r := range surv.targetChars {
+		v = surv.Guess(string(r))
+		if v.Status == StatusWon {
+			break
+		}
+	}
+	if v.Status != StatusWon || !v.SurvivalBonusEarned || v.CarryoverRemaining != 6 {
+		t.Fatalf("survival round 3 expected carryover=6 (capped) bonus=true, got status=%s bonus=%v carryover=%d",
+			v.Status, v.SurvivalBonusEarned, v.CarryoverRemaining)
+	}
+
+	// Verify explicit cap even if wrongCount were 0 with bonusEarned true.
+	surv.wrongCount = 0
+	surv.survivalBonusEarned = true
+	if got := surv.View().CarryoverRemaining; got != 6 {
+		t.Fatalf("expected CarryoverRemaining capped at 6, got %d", got)
+	}
+
+	// Survival loss resets CarryoverRemaining to 0.
+	surv.status = StatusLost
+	if got := surv.View().CarryoverRemaining; got != 0 {
+		t.Fatalf("expected CarryoverRemaining=0 on loss, got %d", got)
+	}
+}

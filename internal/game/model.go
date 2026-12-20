@@ -117,10 +117,12 @@ type View struct {
 	SurvivalRun         int           `json:"survivalRun"`
 	BestSurvivalRun     int           `json:"bestSurvivalRun"`
 	SurvivalBonusEarned bool          `json:"survivalBonusEarned"`
+	CarryoverRemaining  int           `json:"carryoverRemaining"`
 	Clues               []movie.Clue  `json:"clues"`
 	TotalClues          int           `json:"totalClues"`
 	CluesRevealed       int           `json:"cluesRevealed"`
 	ClueCost            int           `json:"clueCost"`
+	MinGuessesForClue   int           `json:"minGuessesForClue"`
 	CanRevealClue       bool          `json:"canRevealClue"`
 	NextClueType        string        `json:"nextClueType,omitempty"`
 	Answer              string        `json:"answer,omitempty"`

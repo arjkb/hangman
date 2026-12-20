@@ -492,6 +492,20 @@ func (e *Engine) View() View {
 		nextClueType = e.roundClues[e.revealedClueCount].Type
 	}
 
+	carryoverRemaining := 0
+	if e.roundMode == ModeSurvival && e.status == StatusWon {
+		carryoverRemaining = e.cfg.MaxWrong - e.wrongCount
+		if e.survivalBonusEarned {
+			carryoverRemaining++
+		}
+		if carryoverRemaining < 0 {
+			carryoverRemaining = 0
+		}
+		if carryoverRemaining > e.cfg.MaxWrong {
+			carryoverRemaining = e.cfg.MaxWrong
+		}
+	}
+
 	view := View{
 		Status:              e.status,
 		DisplayTitle:        tiles,
@@ -521,10 +535,12 @@ func (e *Engine) View() View {
 		SurvivalRun:         e.survivalRun,
 		BestSurvivalRun:     e.bestSurvivalRun,
 		SurvivalBonusEarned: e.survivalBonusEarned,
+		CarryoverRemaining:  carryoverRemaining,
 		Clues:               revealedClues,
 		TotalClues:          len(e.roundClues),
 		CluesRevealed:       e.revealedClueCount,
 		ClueCost:            defaultClueCost,
+		MinGuessesForClue:   defaultClueCost + 1,
 		CanRevealClue:       e.canRevealClue(),
 		NextClueType:        nextClueType,
 	}

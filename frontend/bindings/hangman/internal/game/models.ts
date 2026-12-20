@@ -124,10 +124,12 @@ export interface View {
     "survivalRun": number;
     "bestSurvivalRun": number;
     "survivalBonusEarned": boolean;
+    "carryoverRemaining": number;
     "clues": movie$0.Clue[] | null;
     "totalClues": number;
     "cluesRevealed": number;
     "clueCost": number;
+    "minGuessesForClue": number;
     "canRevealClue": boolean;
     "nextClueType"?: string;
     "answer"?: string;
