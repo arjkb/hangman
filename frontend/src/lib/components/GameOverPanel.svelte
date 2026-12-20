@@ -18,7 +18,7 @@
   });
 </script>
 
-<div class="gameover-panel" role="alert" aria-labelledby="gameover-heading">
+<div class="gameover-panel" role="region" aria-labelledby="gameover-heading">
   <div class="gameover-copy">
     <h2 id="gameover-heading" class="gameover-badge">Game Over</h2>
     <p class="gameover-summary">
