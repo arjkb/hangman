@@ -10,6 +10,7 @@
     getState,
     guessLetter,
     returnToMenu,
+    revealNextClue,
     setDifficultyCut,
     setGameMode,
     startNewGame,
@@ -20,6 +21,7 @@
   import StatusBar from './lib/components/StatusBar.svelte';
   import HangmanFigure from './lib/components/HangmanFigure.svelte';
   import WordBoard from './lib/components/WordBoard.svelte';
+  import ClueTray from './lib/components/ClueTray.svelte';
   import Keyboard from './lib/components/Keyboard.svelte';
   import RoundOverlay from './lib/components/RoundOverlay.svelte';
 
@@ -65,6 +67,21 @@
 
   function modeLabel(mode: GameMode): string {
     return MODE_OPTIONS.find((opt) => opt.id === mode)?.label ?? 'Standard';
+  }
+
+  function clueTypeLabel(type: string): string {
+    switch (type) {
+      case 'era':
+        return 'Era';
+      case 'genre':
+        return 'Genre';
+      case 'creative':
+        return 'Director';
+      case 'hook':
+        return 'Plot';
+      default:
+        return 'Clue';
+    }
   }
 
   let game = $state<GameView | null>(null);
@@ -122,6 +139,14 @@
         return { text: `"${game.lastGuess}" is already revealed.`, tone: 'accent' };
       case GuessResult.GuessInvalid:
         return { text: 'Guess a single letter (A–Z) or digit (0–9).', tone: 'neutral' };
+      case GuessResult.GuessClue: {
+        const left = Math.max(0, game.maxWrong - game.wrongCount);
+        const cost = game.clueCost || 1;
+        return {
+          text: `${clueTypeLabel(game.lastGuess)} clue revealed (−${cost} ${cost === 1 ? 'guess' : 'guesses'}). ${left} ${left === 1 ? 'guess' : 'guesses'} left.`,
+          tone: 'accent',
+        };
+      }
       default:
         if (game.difficultyCut === DifficultyCut.CutBlind) {
           return {
@@ -223,6 +248,19 @@
     errorMsg = '';
     try {
       game = await returnToMenu();
+    } catch (err) {
+      errorMsg = err instanceof Error ? err.message : String(err);
+    } finally {
+      busy = false;
+    }
+  }
+
+  async function handleRevealClue() {
+    if (!game || !isPlaying || !game.canRevealClue || busy) return;
+    busy = true;
+    errorMsg = '';
+    try {
+      game = await revealNextClue();
     } catch (err) {
       errorMsg = err instanceof Error ? err.message : String(err);
     } finally {
@@ -376,6 +414,19 @@
             {feedback.text}
           </p>
         {/if}
+
+        <ClueTray
+          clues={game.clues ?? []}
+          totalClues={game.totalClues}
+          cluesRevealed={game.cluesRevealed}
+          clueCost={game.clueCost}
+          canReveal={game.canRevealClue}
+          nextClueType={game.nextClueType}
+          {isPlaying}
+          isLost={game.status === Status.StatusLost}
+          {busy}
+          onReveal={handleRevealClue}
+        />
       </div>
     </section>
 

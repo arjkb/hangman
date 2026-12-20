@@ -36,6 +36,13 @@ export function ReturnToMenu(): $CancellablePromise<game$0.View> {
 }
 
 /**
+ * RevealNextClue reveals the next progressive clue at the cost of one wrong guess.
+ */
+export function RevealNextClue(): $CancellablePromise<game$0.View> {
+    return $Call.ByID(1431093449);
+}
+
+/**
  * SetDifficultyCut sets the difficulty cut to apply starting with the next movie.
  */
 export function SetDifficultyCut(cut: game$0.DifficultyCut): $CancellablePromise<game$0.View> {

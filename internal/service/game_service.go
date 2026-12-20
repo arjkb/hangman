@@ -67,3 +67,10 @@ func (s *GameService) ReturnToMenu() game.View {
 	defer s.mu.Unlock()
 	return s.engine.ReturnToMenu()
 }
+
+// RevealNextClue reveals the next progressive clue at the cost of one wrong guess.
+func (s *GameService) RevealNextClue() game.View {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.engine.RevealNextClue()
+}

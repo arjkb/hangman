@@ -30,3 +30,7 @@ export async function setGameMode(mode: GameMode): Promise<GameView> {
 export async function returnToMenu(): Promise<GameView> {
   return GameService.ReturnToMenu();
 }
+
+export async function revealNextClue(): Promise<GameView> {
+  return GameService.RevealNextClue();
+}

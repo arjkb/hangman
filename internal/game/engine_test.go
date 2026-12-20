@@ -1040,3 +1040,177 @@ func TestModeSwitchIsolatesDeckAndStatsPreservingBestRun(t *testing.T) {
 		t.Fatalf("expected isolated Survival stats with bestSurvivalRun=2, got %+v", v)
 	}
 }
+
+func TestCluesMaskingCostFinalGuessGuardAndAllCuts(t *testing.T) {
+	sampleClues := []movie.Clue{
+		{Level: 3, Type: "creative", Text: "Sample director"},
+		{Level: 1, Type: "era", Text: "Sample decade"},
+		{Level: 4, Type: "hook", Text: "Sample original premise."},
+		{Level: 2, Type: "genre", Text: "Sample genre tone"},
+	}
+
+	for _, cut := range []DifficultyCut{CutMatinee, CutDirectors, CutBlind} {
+		eng := newTestEngine(t, []movie.Movie{
+			{ID: "sample-one", Title: "Alpha Beta", Clues: sampleClues},
+		}, Config{
+			MaxWrong:       6,
+			RevealFraction: 0.25,
+			DifficultyCut:  cut,
+			GameMode:       ModeStandard,
+		})
+
+		v, err := eng.StartNewGame()
+		if err != nil {
+			t.Fatalf("cut %s StartNewGame failed: %v", cut, err)
+		}
+		if len(v.Clues) != 0 || v.TotalClues != 4 || v.CluesRevealed != 0 || !v.CanRevealClue || v.NextClueType != "era" || v.ClueCost != 1 {
+			t.Fatalf("cut %s unexpected initial clue state: %+v", cut, v)
+		}
+
+		// Reveal clues 1..4 in ascending level order regardless of input order.
+		wantTypes := []string{"era", "genre", "creative", "hook"}
+		for i, wantType := range wantTypes {
+			v = eng.RevealNextClue()
+			if v.LastGuessResult != GuessClue || v.LastGuess != wantType {
+				t.Fatalf("cut %s clue %d expected GuessClue/%s, got %s/%s", cut, i+1, wantType, v.LastGuessResult, v.LastGuess)
+			}
+			if v.CluesRevealed != i+1 || len(v.Clues) != i+1 || v.Clues[i].Type != wantType {
+				t.Fatalf("cut %s clue %d mismatch: revealed=%d len=%d", cut, i+1, v.CluesRevealed, len(v.Clues))
+			}
+			if v.WrongCount != i+1 || v.RoundWrongCount != i+1 {
+				t.Fatalf("cut %s clue %d expected wrong=%d roundWrong=%d, got %d/%d",
+					cut, i+1, i+1, i+1, v.WrongCount, v.RoundWrongCount)
+			}
+		}
+
+		// All clues revealed: further calls are safe no-ops.
+		if v.CanRevealClue || v.NextClueType != "" {
+			t.Fatalf("cut %s expected CanRevealClue=false after all clues revealed", cut)
+		}
+		v = eng.RevealNextClue()
+		if v.WrongCount != 4 || v.CluesRevealed != 4 {
+			t.Fatalf("cut %s extra RevealNextClue should be no-op, got wrong=%d clues=%d", cut, v.WrongCount, v.CluesRevealed)
+		}
+	}
+
+	// Final-guess guard: cannot spend the last remaining attempt on a clue.
+	eng := newTestEngine(t, []movie.Movie{
+		{ID: "sample-one", Title: "Ab", Clues: sampleClues},
+	}, Config{
+		MaxWrong:       6,
+		RevealFraction: 0,
+		DifficultyCut:  CutDirectors,
+		GameMode:       ModeSurvival,
+	})
+	if _, err := eng.StartNewGame(); err != nil {
+		t.Fatal(err)
+	}
+	for _, ch := range []string{"Z", "X", "Q", "V", "K"} {
+		eng.Guess(ch)
+	}
+	v := eng.View()
+	if v.WrongCount != 5 || v.CanRevealClue {
+		t.Fatalf("expected clue disabled at 5/6 wrong guesses, got wrong=%d canReveal=%v", v.WrongCount, v.CanRevealClue)
+	}
+	v = eng.RevealNextClue()
+	if v.Status != StatusPlaying || v.WrongCount != 5 || v.CluesRevealed != 0 {
+		t.Fatalf("expected guarded RevealNextClue to stay playing at 5/6 with 0 clues, got %+v", v)
+	}
+
+	// Survival: spending a clue forfeits the flawless (+1) bonus even with zero wrong letters.
+	eng2 := newTestEngine(t, []movie.Movie{
+		{ID: "sample-one", Title: "Ab", Clues: sampleClues},
+		{ID: "sample-two", Title: "Cd", Clues: sampleClues},
+	}, Config{
+		MaxWrong:       6,
+		RevealFraction: 0,
+		DifficultyCut:  CutDirectors,
+		GameMode:       ModeSurvival,
+	})
+	if _, err := eng2.StartNewGame(); err != nil {
+		t.Fatal(err)
+	}
+	eng2.RevealNextClue()
+	for r := range eng2.targetChars {
+		v = eng2.Guess(string(r))
+		if v.Status == StatusWon {
+			break
+		}
+	}
+	if v.SurvivalBonusEarned || v.WrongCount != 1 || v.RoundWrongCount != 1 {
+		t.Fatalf("expected clue use to prevent flawless bonus, got bonus=%v wrong=%d roundWrong=%d",
+			v.SurvivalBonusEarned, v.WrongCount, v.RoundWrongCount)
+	}
+
+	// Next movie resets revealed clue state while keeping Survival carryover wrongCount.
+	v, err := eng2.StartNewGame()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v.CluesRevealed != 0 || len(v.Clues) != 0 || v.WrongCount != 1 || !v.CanRevealClue {
+		t.Fatalf("expected clue state reset on next movie, got %+v", v)
+	}
+
+	// Returning to menu clears clue state.
+	v = eng2.ReturnToMenu()
+	if v.CluesRevealed != 0 || len(v.Clues) != 0 || v.TotalClues != 0 || v.CanRevealClue {
+		t.Fatalf("expected clue state cleared on ReturnToMenu, got %+v", v)
+	}
+}
+
+func TestLossRevealsRemainingUnviewedClues(t *testing.T) {
+	sampleClues := []movie.Clue{
+		{Level: 1, Type: "era", Text: "Sample decade"},
+		{Level: 2, Type: "genre", Text: "Sample genre tone"},
+		{Level: 3, Type: "creative", Text: "Sample director"},
+		{Level: 4, Type: "hook", Text: "Sample original premise."},
+	}
+
+	// Losing after revealing 1 clue returns all 4 clues while keeping CluesRevealed=1.
+	engLoss := newTestEngine(t, []movie.Movie{
+		{ID: "sample-loss", Title: "Ab", Clues: sampleClues},
+	}, Config{
+		MaxWrong:       6,
+		RevealFraction: 0,
+		DifficultyCut:  CutDirectors,
+		GameMode:       ModeStandard,
+	})
+	if _, err := engLoss.StartNewGame(); err != nil {
+		t.Fatal(err)
+	}
+	v := engLoss.RevealNextClue()
+	if len(v.Clues) != 1 || v.CluesRevealed != 1 {
+		t.Fatalf("expected only 1 clue while playing, got len=%d revealed=%d", len(v.Clues), v.CluesRevealed)
+	}
+	for _, ch := range []string{"Z", "X", "Q", "V", "K"} {
+		v = engLoss.Guess(ch)
+	}
+	if v.Status != StatusLost || v.CluesRevealed != 1 || len(v.Clues) != 4 || v.CanRevealClue || v.NextClueType != "" {
+		t.Fatalf("expected all 4 clues revealed on loss with cluesRevealed=1, got status=%s revealed=%d len=%d canReveal=%v next=%q",
+			v.Status, v.CluesRevealed, len(v.Clues), v.CanRevealClue, v.NextClueType)
+	}
+
+	// Winning after revealing 1 clue still returns only the 1 clue used.
+	engWin := newTestEngine(t, []movie.Movie{
+		{ID: "sample-win", Title: "Ab", Clues: sampleClues},
+	}, Config{
+		MaxWrong:       6,
+		RevealFraction: 0,
+		DifficultyCut:  CutDirectors,
+		GameMode:       ModeStandard,
+	})
+	if _, err := engWin.StartNewGame(); err != nil {
+		t.Fatal(err)
+	}
+	engWin.RevealNextClue()
+	for r := range engWin.targetChars {
+		v = engWin.Guess(string(r))
+		if v.Status == StatusWon {
+			break
+		}
+	}
+	if v.Status != StatusWon || len(v.Clues) != 1 || v.CluesRevealed != 1 {
+		t.Fatalf("expected only 1 clue shown on win, got status=%s len=%d revealed=%d",
+			v.Status, len(v.Clues), v.CluesRevealed)
+	}
+}

@@ -13,6 +13,8 @@ import (
 	"hangman/internal/movie"
 )
 
+const defaultClueCost = 1
+
 var (
 	ErrNoMovies             = errors.New("movie repository contains no movies")
 	ErrInvalidDifficultyCut = errors.New("invalid difficulty cut")
@@ -37,8 +39,10 @@ type Engine struct {
 	nextMode       GameMode
 	lastPlayedMode GameMode
 
-	current     movie.Movie
-	targetChars map[rune]bool
+	current           movie.Movie
+	roundClues        []movie.Clue
+	revealedClueCount int
+	targetChars       map[rune]bool
 	preRevealed map[rune]bool
 	guessed     map[rune]bool
 
@@ -153,6 +157,8 @@ func (e *Engine) ReturnToMenu() View {
 	}
 	e.status = StatusIdle
 	e.current = movie.Movie{}
+	e.roundClues = nil
+	e.revealedClueCount = 0
 	e.targetChars = make(map[rune]bool)
 	e.preRevealed = make(map[rune]bool)
 	e.guessed = make(map[rune]bool)
@@ -225,6 +231,8 @@ func (e *Engine) startMovie(allowContinue bool) (View, error) {
 	e.roundMode = e.nextMode
 	e.lastPlayedMode = e.nextMode
 	e.current = m
+	e.roundClues = sortedCluesCopy(m.Clues)
+	e.revealedClueCount = 0
 	e.targetChars = extractGuessableRunes(m.Title)
 	e.preRevealed = e.pickPreRevealed(e.targetChars, e.roundCut)
 	e.guessed = make(map[rune]bool)
@@ -334,6 +342,39 @@ func (e *Engine) Guess(raw string) View {
 	return e.View()
 }
 
+// RevealNextClue reveals the next progressive clue for the active movie at the
+// cost of one wrong guess. It is disabled when no clues remain, the round is
+// not playing, or revealing a clue would spend the player's final attempt.
+func (e *Engine) RevealNextClue() View {
+	if !e.canRevealClue() {
+		return e.View()
+	}
+	e.revealedClueCount++
+	e.wrongCount += defaultClueCost
+	e.roundWrongCount += defaultClueCost
+	e.lastResult = GuessClue
+	e.lastGuess = e.roundClues[e.revealedClueCount-1].Type
+	return e.View()
+}
+
+func (e *Engine) canRevealClue() bool {
+	return e.status == StatusPlaying &&
+		e.revealedClueCount < len(e.roundClues) &&
+		e.wrongCount+defaultClueCost < e.cfg.MaxWrong
+}
+
+func sortedCluesCopy(in []movie.Clue) []movie.Clue {
+	if len(in) == 0 {
+		return nil
+	}
+	out := make([]movie.Clue, len(in))
+	copy(out, in)
+	sort.SliceStable(out, func(i, j int) bool {
+		return out[i].Level < out[j].Level
+	})
+	return out
+}
+
 // View returns a frontend-safe snapshot of the current game state.
 func (e *Engine) View() View {
 	tiles := e.buildTiles()
@@ -365,6 +406,21 @@ func (e *Engine) View() View {
 		e.deckPos >= len(e.deck) &&
 		(e.status == StatusWon || e.status == StatusLost)
 
+	var revealedClues []movie.Clue
+	if e.status == StatusLost && len(e.roundClues) > 0 {
+		revealedClues = make([]movie.Clue, len(e.roundClues))
+		copy(revealedClues, e.roundClues)
+	} else {
+		revealedClues = make([]movie.Clue, 0, e.revealedClueCount)
+		if e.revealedClueCount > 0 && e.revealedClueCount <= len(e.roundClues) {
+			revealedClues = append(revealedClues, e.roundClues[:e.revealedClueCount]...)
+		}
+	}
+	nextClueType := ""
+	if e.status == StatusPlaying && e.revealedClueCount < len(e.roundClues) {
+		nextClueType = e.roundClues[e.revealedClueCount].Type
+	}
+
 	view := View{
 		Status:              e.status,
 		DisplayTitle:        tiles,
@@ -394,6 +450,12 @@ func (e *Engine) View() View {
 		SurvivalRun:         e.survivalRun,
 		BestSurvivalRun:     e.bestSurvivalRun,
 		SurvivalBonusEarned: e.survivalBonusEarned,
+		Clues:               revealedClues,
+		TotalClues:          len(e.roundClues),
+		CluesRevealed:       e.revealedClueCount,
+		ClueCost:            defaultClueCost,
+		CanRevealClue:       e.canRevealClue(),
+		NextClueType:        nextClueType,
 	}
 
 	if e.status == StatusWon || e.status == StatusLost {

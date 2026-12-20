@@ -1,6 +1,10 @@
 package game
 
-import "math/rand"
+import (
+	"math/rand"
+
+	"hangman/internal/movie"
+)
 
 // Status represents the lifecycle of a single Hangman round.
 type Status string
@@ -21,6 +25,7 @@ const (
 	GuessMiss      GuessResult = "miss"
 	GuessDuplicate GuessResult = "duplicate"
 	GuessInvalid   GuessResult = "invalid"
+	GuessClue      GuessResult = "clue"
 )
 
 // TileKind classifies each character in a movie title.
@@ -111,6 +116,12 @@ type View struct {
 	SurvivalRun         int           `json:"survivalRun"`
 	BestSurvivalRun     int           `json:"bestSurvivalRun"`
 	SurvivalBonusEarned bool          `json:"survivalBonusEarned"`
+	Clues               []movie.Clue  `json:"clues"`
+	TotalClues          int           `json:"totalClues"`
+	CluesRevealed       int           `json:"cluesRevealed"`
+	ClueCost            int           `json:"clueCost"`
+	CanRevealClue       bool          `json:"canRevealClue"`
+	NextClueType        string        `json:"nextClueType,omitempty"`
 	Answer              string        `json:"answer,omitempty"`
 	Year                int           `json:"year,omitempty"`
 }

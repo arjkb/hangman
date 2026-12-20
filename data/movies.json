@@ -1,105 +1,1505 @@
 {
   "schemaVersion": 1,
   "movies": [
-    { "id": "the-shawshank-redemption-1994", "title": "The Shawshank Redemption", "year": 1994, "language": "en", "difficulty": "medium", "genres": ["Drama"] },
-    { "id": "the-godfather-1972", "title": "The Godfather", "year": 1972, "language": "en", "difficulty": "easy", "genres": ["Crime", "Drama"] },
-    { "id": "the-dark-knight-2008", "title": "The Dark Knight", "year": 2008, "language": "en", "difficulty": "easy", "genres": ["Action", "Crime", "Drama"] },
-    { "id": "pulp-fiction-1994", "title": "Pulp Fiction", "year": 1994, "language": "en", "difficulty": "easy", "genres": ["Crime", "Drama"] },
-    { "id": "forrest-gump-1994", "title": "Forrest Gump", "year": 1994, "language": "en", "difficulty": "easy", "genres": ["Drama", "Romance"] },
-    { "id": "inception-2010", "title": "Inception", "year": 2010, "language": "en", "difficulty": "easy", "genres": ["Sci-Fi", "Thriller"] },
-    { "id": "fight-club-1999", "title": "Fight Club", "year": 1999, "language": "en", "difficulty": "easy", "genres": ["Drama", "Thriller"] },
-    { "id": "the-matrix-1999", "title": "The Matrix", "year": 1999, "language": "en", "difficulty": "easy", "genres": ["Action", "Sci-Fi"] },
-    { "id": "goodfellas-1990", "title": "Goodfellas", "year": 1990, "language": "en", "difficulty": "easy", "genres": ["Biography", "Crime", "Drama"] },
-    { "id": "interstellar-2014", "title": "Interstellar", "year": 2014, "language": "en", "difficulty": "medium", "genres": ["Adventure", "Drama", "Sci-Fi"] },
-    { "id": "se7en-1995", "title": "Se7en", "year": 1995, "language": "en", "difficulty": "hard", "genres": ["Crime", "Mystery", "Thriller"] },
-    { "id": "the-silence-of-the-lambs-1991", "title": "The Silence of the Lambs", "year": 1991, "language": "en", "difficulty": "medium", "genres": ["Crime", "Drama", "Thriller"] },
-    { "id": "saving-private-ryan-1998", "title": "Saving Private Ryan", "year": 1998, "language": "en", "difficulty": "medium", "genres": ["Drama", "War"] },
-    { "id": "the-green-mile-1999", "title": "The Green Mile", "year": 1999, "language": "en", "difficulty": "easy", "genres": ["Crime", "Drama", "Fantasy"] },
-    { "id": "gladiator-2000", "title": "Gladiator", "year": 2000, "language": "en", "difficulty": "easy", "genres": ["Action", "Adventure", "Drama"] },
-    { "id": "the-departed-2006", "title": "The Departed", "year": 2006, "language": "en", "difficulty": "easy", "genres": ["Crime", "Drama", "Thriller"] },
-    { "id": "the-prestige-2006", "title": "The Prestige", "year": 2006, "language": "en", "difficulty": "medium", "genres": ["Drama", "Mystery", "Sci-Fi"] },
-    { "id": "whiplash-2014", "title": "Whiplash", "year": 2014, "language": "en", "difficulty": "medium", "genres": ["Drama", "Music"] },
-    { "id": "casablanca-1942", "title": "Casablanca", "year": 1942, "language": "en", "difficulty": "medium", "genres": ["Drama", "Romance", "War"] },
-    { "id": "citizen-kane-1941", "title": "Citizen Kane", "year": 1941, "language": "en", "difficulty": "medium", "genres": ["Drama", "Mystery"] },
-    { "id": "psycho-1960", "title": "Psycho", "year": 1960, "language": "en", "difficulty": "easy", "genres": ["Horror", "Mystery", "Thriller"] },
-    { "id": "rear-window-1954", "title": "Rear Window", "year": 1954, "language": "en", "difficulty": "medium", "genres": ["Mystery", "Thriller"] },
-    { "id": "vertigo-1958", "title": "Vertigo", "year": 1958, "language": "en", "difficulty": "medium", "genres": ["Mystery", "Romance", "Thriller"] },
-    { "id": "12-angry-men-1957", "title": "12 Angry Men", "year": 1957, "language": "en", "difficulty": "medium", "genres": ["Crime", "Drama"] },
-    { "id": "2001-a-space-odyssey-1968", "title": "2001: A Space Odyssey", "year": 1968, "language": "en", "difficulty": "hard", "genres": ["Adventure", "Sci-Fi"] },
-    { "id": "a-clockwork-orange-1971", "title": "A Clockwork Orange", "year": 1971, "language": "en", "difficulty": "medium", "genres": ["Crime", "Sci-Fi"] },
-    { "id": "the-shining-1980", "title": "The Shining", "year": 1980, "language": "en", "difficulty": "easy", "genres": ["Drama", "Horror"] },
-    { "id": "apocalypse-now-1979", "title": "Apocalypse Now", "year": 1979, "language": "en", "difficulty": "medium", "genres": ["Drama", "Mystery", "War"] },
-    { "id": "taxi-driver-1976", "title": "Taxi Driver", "year": 1976, "language": "en", "difficulty": "easy", "genres": ["Crime", "Drama"] },
-    { "id": "raging-bull-1980", "title": "Raging Bull", "year": 1980, "language": "en", "difficulty": "medium", "genres": ["Biography", "Drama", "Sport"] },
-    { "id": "jaws-1975", "title": "Jaws", "year": 1975, "language": "en", "difficulty": "easy", "genres": ["Adventure", "Thriller"] },
-    { "id": "jurassic-park-1993", "title": "Jurassic Park", "year": 1993, "language": "en", "difficulty": "easy", "genres": ["Action", "Adventure", "Sci-Fi"] },
-    { "id": "et-the-extra-terrestrial-1982", "title": "E.T. the Extra-Terrestrial", "year": 1982, "language": "en", "difficulty": "hard", "genres": ["Family", "Sci-Fi"] },
-    { "id": "raiders-of-the-lost-ark-1981", "title": "Raiders of the Lost Ark", "year": 1981, "language": "en", "difficulty": "medium", "genres": ["Action", "Adventure"] },
-    { "id": "schindlers-list-1993", "title": "Schindler's List", "year": 1993, "language": "en", "difficulty": "medium", "genres": ["Biography", "Drama", "History"] },
-    { "id": "back-to-the-future-1985", "title": "Back to the Future", "year": 1985, "language": "en", "difficulty": "easy", "genres": ["Adventure", "Comedy", "Sci-Fi"] },
-    { "id": "star-wars-1977", "title": "Star Wars", "year": 1977, "language": "en", "difficulty": "easy", "genres": ["Action", "Adventure", "Fantasy"] },
-    { "id": "the-empire-strikes-back-1980", "title": "The Empire Strikes Back", "year": 1980, "language": "en", "difficulty": "medium", "genres": ["Action", "Adventure", "Fantasy"] },
-    { "id": "return-of-the-jedi-1983", "title": "Return of the Jedi", "year": 1983, "language": "en", "difficulty": "medium", "genres": ["Action", "Adventure", "Fantasy"] },
-    { "id": "alien-1979", "title": "Alien", "year": 1979, "language": "en", "difficulty": "easy", "genres": ["Horror", "Sci-Fi"] },
-    { "id": "aliens-1986", "title": "Aliens", "year": 1986, "language": "en", "difficulty": "easy", "genres": ["Action", "Adventure", "Sci-Fi"] },
-    { "id": "blade-runner-1982", "title": "Blade Runner", "year": 1982, "language": "en", "difficulty": "easy", "genres": ["Action", "Drama", "Sci-Fi"] },
-    { "id": "the-terminator-1984", "title": "The Terminator", "year": 1984, "language": "en", "difficulty": "easy", "genres": ["Action", "Sci-Fi"] },
-    { "id": "terminator-2-judgment-day-1991", "title": "Terminator 2: Judgment Day", "year": 1991, "language": "en", "difficulty": "hard", "genres": ["Action", "Sci-Fi"] },
-    { "id": "die-hard-1988", "title": "Die Hard", "year": 1988, "language": "en", "difficulty": "easy", "genres": ["Action", "Thriller"] },
-    { "id": "the-fellowship-of-the-ring-2001", "title": "The Lord of the Rings: The Fellowship of the Ring", "year": 2001, "language": "en", "difficulty": "medium", "genres": ["Action", "Adventure", "Fantasy"] },
-    { "id": "the-two-towers-2002", "title": "The Lord of the Rings: The Two Towers", "year": 2002, "language": "en", "difficulty": "medium", "genres": ["Action", "Adventure", "Fantasy"] },
-    { "id": "the-return-of-the-king-2003", "title": "The Lord of the Rings: The Return of the King", "year": 2003, "language": "en", "difficulty": "medium", "genres": ["Action", "Adventure", "Fantasy"] },
-    { "id": "titanic-1997", "title": "Titanic", "year": 1997, "language": "en", "difficulty": "easy", "genres": ["Drama", "Romance"] },
-    { "id": "avatar-2009", "title": "Avatar", "year": 2009, "language": "en", "difficulty": "easy", "genres": ["Action", "Adventure", "Sci-Fi"] },
-    { "id": "braveheart-1995", "title": "Braveheart", "year": 1995, "language": "en", "difficulty": "easy", "genres": ["Biography", "Drama", "War"] },
-    { "id": "the-sixth-sense-1999", "title": "The Sixth Sense", "year": 1999, "language": "en", "difficulty": "easy", "genres": ["Drama", "Mystery", "Thriller"] },
-    { "id": "memento-2000", "title": "Memento", "year": 2000, "language": "en", "difficulty": "medium", "genres": ["Mystery", "Thriller"] },
-    { "id": "no-country-for-old-men-2007", "title": "No Country for Old Men", "year": 2007, "language": "en", "difficulty": "medium", "genres": ["Crime", "Drama", "Thriller"] },
-    { "id": "there-will-be-blood-2007", "title": "There Will Be Blood", "year": 2007, "language": "en", "difficulty": "medium", "genres": ["Drama"] },
-    { "id": "the-social-network-2010", "title": "The Social Network", "year": 2010, "language": "en", "difficulty": "easy", "genres": ["Biography", "Drama"] },
-    { "id": "django-unchained-2012", "title": "Django Unchained", "year": 2012, "language": "en", "difficulty": "hard", "genres": ["Drama", "Western"] },
-    { "id": "inglourious-basterds-2009", "title": "Inglourious Basterds", "year": 2009, "language": "en", "difficulty": "hard", "genres": ["Adventure", "Drama", "War"] },
-    { "id": "the-wolf-of-wall-street-2013", "title": "The Wolf of Wall Street", "year": 2013, "language": "en", "difficulty": "medium", "genres": ["Biography", "Comedy", "Crime"] },
-    { "id": "mad-max-fury-road-2015", "title": "Mad Max: Fury Road", "year": 2015, "language": "en", "difficulty": "medium", "genres": ["Action", "Adventure", "Sci-Fi"] },
-    { "id": "arrival-2016", "title": "Arrival", "year": 2016, "language": "en", "difficulty": "easy", "genres": ["Drama", "Sci-Fi"] },
-    { "id": "la-la-land-2016", "title": "La La Land", "year": 2016, "language": "en", "difficulty": "easy", "genres": ["Comedy", "Drama", "Music"] },
-    { "id": "get-out-2017", "title": "Get Out", "year": 2017, "language": "en", "difficulty": "easy", "genres": ["Horror", "Mystery", "Thriller"] },
-    { "id": "joker-2019", "title": "Joker", "year": 2019, "language": "en", "difficulty": "easy", "genres": ["Crime", "Drama", "Thriller"] },
-    { "id": "1917-2019", "title": "1917", "year": 2019, "language": "en", "difficulty": "hard", "genres": ["Action", "Drama", "War"] },
-    { "id": "dune-2021", "title": "Dune", "year": 2021, "language": "en", "difficulty": "easy", "genres": ["Action", "Adventure", "Sci-Fi"] },
-    { "id": "oppenheimer-2023", "title": "Oppenheimer", "year": 2023, "language": "en", "difficulty": "medium", "genres": ["Biography", "Drama", "History"] },
-    { "id": "barbie-2023", "title": "Barbie", "year": 2023, "language": "en", "difficulty": "easy", "genres": ["Adventure", "Comedy", "Fantasy"] },
-    { "id": "the-wizard-of-oz-1939", "title": "The Wizard of Oz", "year": 1939, "language": "en", "difficulty": "easy", "genres": ["Adventure", "Family", "Fantasy"] },
-    { "id": "gone-with-the-wind-1939", "title": "Gone with the Wind", "year": 1939, "language": "en", "difficulty": "medium", "genres": ["Drama", "Romance", "War"] },
-    { "id": "singin-in-the-rain-1952", "title": "Singin' in the Rain", "year": 1952, "language": "en", "difficulty": "medium", "genres": ["Comedy", "Musical", "Romance"] },
-    { "id": "its-a-wonderful-life-1946", "title": "It's a Wonderful Life", "year": 1946, "language": "en", "difficulty": "medium", "genres": ["Drama", "Family", "Fantasy"] },
-    { "id": "lawrence-of-arabia-1962", "title": "Lawrence of Arabia", "year": 1962, "language": "en", "difficulty": "medium", "genres": ["Adventure", "Biography", "Drama"] },
-    { "id": "dr-strangelove-1964", "title": "Dr. Strangelove", "year": 1964, "language": "en", "difficulty": "hard", "genres": ["Comedy", "War"] },
-    { "id": "the-sound-of-music-1965", "title": "The Sound of Music", "year": 1965, "language": "en", "difficulty": "easy", "genres": ["Biography", "Drama", "Family"] },
-    { "id": "one-flew-over-the-cuckoos-nest-1975", "title": "One Flew Over the Cuckoo's Nest", "year": 1975, "language": "en", "difficulty": "hard", "genres": ["Drama"] },
-    { "id": "rocky-1976", "title": "Rocky", "year": 1976, "language": "en", "difficulty": "easy", "genres": ["Drama", "Sport"] },
-    { "id": "chinatown-1974", "title": "Chinatown", "year": 1974, "language": "en", "difficulty": "medium", "genres": ["Drama", "Mystery", "Thriller"] },
-    { "id": "scarface-1983", "title": "Scarface", "year": 1983, "language": "en", "difficulty": "easy", "genres": ["Crime", "Drama"] },
-    { "id": "the-breakfast-club-1985", "title": "The Breakfast Club", "year": 1985, "language": "en", "difficulty": "easy", "genres": ["Comedy", "Drama"] },
-    { "id": "ferris-buellers-day-off-1986", "title": "Ferris Bueller's Day Off", "year": 1986, "language": "en", "difficulty": "medium", "genres": ["Comedy"] },
-    { "id": "dead-poets-society-1989", "title": "Dead Poets Society", "year": 1989, "language": "en", "difficulty": "medium", "genres": ["Comedy", "Drama"] },
-    { "id": "the-lion-king-1994", "title": "The Lion King", "year": 1994, "language": "en", "difficulty": "easy", "genres": ["Animation", "Adventure", "Drama"] },
-    { "id": "toy-story-1995", "title": "Toy Story", "year": 1995, "language": "en", "difficulty": "easy", "genres": ["Animation", "Adventure", "Comedy"] },
-    { "id": "finding-nemo-2003", "title": "Finding Nemo", "year": 2003, "language": "en", "difficulty": "easy", "genres": ["Animation", "Adventure", "Comedy"] },
-    { "id": "up-2009", "title": "Up", "year": 2009, "language": "en", "difficulty": "easy", "genres": ["Animation", "Adventure", "Comedy"] },
-    { "id": "wall-e-2008", "title": "WALL-E", "year": 2008, "language": "en", "difficulty": "easy", "genres": ["Animation", "Adventure", "Family"] },
-    { "id": "inside-out-2015", "title": "Inside Out", "year": 2015, "language": "en", "difficulty": "easy", "genres": ["Animation", "Adventure", "Comedy"] },
-    { "id": "shrek-2001", "title": "Shrek", "year": 2001, "language": "en", "difficulty": "easy", "genres": ["Animation", "Adventure", "Comedy"] },
-    { "id": "the-incredibles-2004", "title": "The Incredibles", "year": 2004, "language": "en", "difficulty": "easy", "genres": ["Animation", "Action", "Adventure"] },
-    { "id": "harry-potter-and-the-sorcerers-stone-2001", "title": "Harry Potter and the Sorcerer's Stone", "year": 2001, "language": "en", "difficulty": "medium", "genres": ["Adventure", "Family", "Fantasy"] },
-    { "id": "groundhog-day-1993", "title": "Groundhog Day", "year": 1993, "language": "en", "difficulty": "easy", "genres": ["Comedy", "Drama", "Fantasy"] },
-    { "id": "the-truman-show-1998", "title": "The Truman Show", "year": 1998, "language": "en", "difficulty": "easy", "genres": ["Comedy", "Drama"] },
-    { "id": "good-will-hunting-1997", "title": "Good Will Hunting", "year": 1997, "language": "en", "difficulty": "easy", "genres": ["Drama", "Romance"] },
-    { "id": "eternal-sunshine-of-the-spotless-mind-2004", "title": "Eternal Sunshine of the Spotless Mind", "year": 2004, "language": "en", "difficulty": "hard", "genres": ["Drama", "Romance", "Sci-Fi"] },
-    { "id": "apollo-13-1995", "title": "Apollo 13", "year": 1995, "language": "en", "difficulty": "medium", "genres": ["Adventure", "Drama", "History"] },
-    { "id": "oceans-eleven-2001", "title": "Ocean's Eleven", "year": 2001, "language": "en", "difficulty": "easy", "genres": ["Crime", "Thriller"] },
-    { "id": "the-usual-suspects-1995", "title": "The Usual Suspects", "year": 1995, "language": "en", "difficulty": "medium", "genres": ["Crime", "Drama", "Mystery"] },
-    { "id": "top-gun-1986", "title": "Top Gun", "year": 1986, "language": "en", "difficulty": "easy", "genres": ["Action", "Drama"] },
-    { "id": "home-alone-1990", "title": "Home Alone", "year": 1990, "language": "en", "difficulty": "easy", "genres": ["Comedy", "Family"] }
+    {
+      "id": "the-shawshank-redemption-1994",
+      "title": "The Shawshank Redemption",
+      "year": 1994,
+      "language": "en",
+      "difficulty": "medium",
+      "genres": ["Drama"],
+      "director": "Frank Darabont",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Mid-1990s release"},
+        {"level": 2, "type": "genre", "text": "Drama — Measured prison drama about quiet endurance and hope"},
+        {"level": 3, "type": "creative", "text": "Directed by Frank Darabont"},
+        {"level": 4, "type": "hook", "text": "A wrongfully convicted banker spends decades behind bars forming an unlikely friendship while holding onto patience."}
+      ]
+    },
+    {
+      "id": "the-godfather-1972",
+      "title": "The Godfather",
+      "year": 1972,
+      "language": "en",
+      "difficulty": "easy",
+      "genres": ["Crime", "Drama"],
+      "director": "Francis Ford Coppola",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Early 1970s release"},
+        {"level": 2, "type": "genre", "text": "Crime / Drama — Operatic crime saga centered on family loyalty and power"},
+        {"level": 3, "type": "creative", "text": "Directed by Francis Ford Coppola"},
+        {"level": 4, "type": "hook", "text": "An aging syndicate patriarch expects his reluctant youngest son to stay clean, until violence pulls him into the family business."}
+      ]
+    },
+    {
+      "id": "the-dark-knight-2008",
+      "title": "The Dark Knight",
+      "year": 2008,
+      "language": "en",
+      "difficulty": "easy",
+      "genres": ["Action", "Crime", "Drama"],
+      "director": "Christopher Nolan",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Late 2000s release"},
+        {"level": 2, "type": "genre", "text": "Action / Crime / Drama — Gritty urban superhero thriller with high moral stakes"},
+        {"level": 3, "type": "creative", "text": "Directed by Christopher Nolan"},
+        {"level": 4, "type": "hook", "text": "A masked vigilante teams up with an honest prosecutor to curb organized crime before a theatrical anarchist turns the city against itself."}
+      ]
+    },
+    {
+      "id": "pulp-fiction-1994",
+      "title": "Pulp Fiction",
+      "year": 1994,
+      "language": "en",
+      "difficulty": "easy",
+      "genres": ["Crime", "Drama"],
+      "director": "Quentin Tarantino",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Mid-1990s release"},
+        {"level": 2, "type": "genre", "text": "Crime / Drama — Non-linear dark crime comedy fueled by sharp dialogue"},
+        {"level": 3, "type": "creative", "text": "Directed by Quentin Tarantino"},
+        {"level": 4, "type": "hook", "text": "Several intertwined Los Angeles stories follow hitmen, a boxer, and a gangster's spouse through one chaotic stretch of bad decisions."}
+      ]
+    },
+    {
+      "id": "forrest-gump-1994",
+      "title": "Forrest Gump",
+      "year": 1994,
+      "language": "en",
+      "difficulty": "easy",
+      "genres": ["Drama", "Romance"],
+      "director": "Robert Zemeckis",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Mid-1990s release"},
+        {"level": 2, "type": "genre", "text": "Drama / Romance — Bittersweet comic drama sweeping across modern history"},
+        {"level": 3, "type": "creative", "text": "Directed by Robert Zemeckis"},
+        {"level": 4, "type": "hook", "text": "A kindhearted Alabama man with an unusual gift for being in the right place repeatedly crosses paths with major historical moments."}
+      ]
+    },
+    {
+      "id": "inception-2010",
+      "title": "Inception",
+      "year": 2010,
+      "language": "en",
+      "difficulty": "easy",
+      "genres": ["Sci-Fi", "Thriller"],
+      "director": "Christopher Nolan",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Early 2010s release"},
+        {"level": 2, "type": "genre", "text": "Sci-Fi / Thriller — Layered heist thriller built around surreal architecture"},
+        {"level": 3, "type": "creative", "text": "Directed by Christopher Nolan"},
+        {"level": 4, "type": "hook", "text": "A specialist thief who steals secrets from sleeping minds is hired to plant an original idea inside an heir's subconscious."}
+      ]
+    },
+    {
+      "id": "fight-club-1999",
+      "title": "Fight Club",
+      "year": 1999,
+      "language": "en",
+      "difficulty": "easy",
+      "genres": ["Drama", "Thriller"],
+      "director": "David Fincher",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Late 1990s release"},
+        {"level": 2, "type": "genre", "text": "Drama / Thriller — Satirical psychological thriller skewering consumer culture"},
+        {"level": 3, "type": "creative", "text": "Directed by David Fincher"},
+        {"level": 4, "type": "hook", "text": "An insomniac office worker starts an underground bare-knuckle gathering with a charismatic soap maker, and the movement spirals out of control."}
+      ]
+    },
+    {
+      "id": "the-matrix-1999",
+      "title": "The Matrix",
+      "year": 1999,
+      "language": "en",
+      "difficulty": "easy",
+      "genres": ["Action", "Sci-Fi"],
+      "director": "The Wachowskis",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Late 1990s release"},
+        {"level": 2, "type": "genre", "text": "Action / Sci-Fi — Kinetic cyberpunk action blending philosophy and martial arts"},
+        {"level": 3, "type": "creative", "text": "Directed by The Wachowskis"},
+        {"level": 4, "type": "hook", "text": "A skeptical computer programmer learns that everyday reality is a simulated cage and joins rebels fighting to wake humanity up."}
+      ]
+    },
+    {
+      "id": "goodfellas-1990",
+      "title": "Goodfellas",
+      "year": 1990,
+      "language": "en",
+      "difficulty": "easy",
+      "genres": ["Biography", "Crime", "Drama"],
+      "director": "Martin Scorsese",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Early 1990s release"},
+        {"level": 2, "type": "genre", "text": "Biography / Crime / Drama — Energetic biographical crime drama about excess and paranoia"},
+        {"level": 3, "type": "creative", "text": "Directed by Martin Scorsese"},
+        {"level": 4, "type": "hook", "text": "A neighborhood kid grows up dreaming of mob glamour, only to watch decades of loyalty collapse under greed and federal pressure."}
+      ]
+    },
+    {
+      "id": "interstellar-2014",
+      "title": "Interstellar",
+      "year": 2014,
+      "language": "en",
+      "difficulty": "medium",
+      "genres": ["Adventure", "Drama", "Sci-Fi"],
+      "director": "Christopher Nolan",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Mid-2010s release"},
+        {"level": 2, "type": "genre", "text": "Adventure / Drama / Sci-Fi — Emotional science-fiction expedition across deep space"},
+        {"level": 3, "type": "creative", "text": "Directed by Christopher Nolan"},
+        {"level": 4, "type": "hook", "text": "As crop blights choke Earth, a former pilot leaves his children behind to travel through a cosmic shortcut in search of a habitable world."}
+      ]
+    },
+    {
+      "id": "se7en-1995",
+      "title": "Se7en",
+      "year": 1995,
+      "language": "en",
+      "difficulty": "hard",
+      "genres": ["Crime", "Mystery", "Thriller"],
+      "director": "David Fincher",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Mid-1990s release"},
+        {"level": 2, "type": "genre", "text": "Crime / Mystery / Thriller — Rain-soaked neo-noir mystery steeped in bleak tension"},
+        {"level": 3, "type": "creative", "text": "Directed by David Fincher"},
+        {"level": 4, "type": "hook", "text": "A retiring detective and his impatient new partner track a methodical killer who stages every crime around a classical moral theme."}
+      ]
+    },
+    {
+      "id": "the-silence-of-the-lambs-1991",
+      "title": "The Silence of the Lambs",
+      "year": 1991,
+      "language": "en",
+      "difficulty": "medium",
+      "genres": ["Crime", "Drama", "Thriller"],
+      "director": "Jonathan Demme",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Early 1990s release"},
+        {"level": 2, "type": "genre", "text": "Crime / Drama / Thriller — Chilling psychological crime thriller built on cat-and-mouse talks"},
+        {"level": 3, "type": "creative", "text": "Directed by Jonathan Demme"},
+        {"level": 4, "type": "hook", "text": "A sharp federal trainee consults an imprisoned psychiatrist for insights needed to catch an active criminal before another victim vanishes."}
+      ]
+    },
+    {
+      "id": "saving-private-ryan-1998",
+      "title": "Saving Private Ryan",
+      "year": 1998,
+      "language": "en",
+      "difficulty": "medium",
+      "genres": ["Drama", "War"],
+      "director": "Steven Spielberg",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Late 1990s release"},
+        {"level": 2, "type": "genre", "text": "Drama / War — Visceral historical war drama anchored in duty and grief"},
+        {"level": 3, "type": "creative", "text": "Directed by Steven Spielberg"},
+        {"level": 4, "type": "hook", "text": "After the Normandy landings, a small squad crosses hostile territory with orders to bring home the last surviving brother of a stricken family."}
+      ]
+    },
+    {
+      "id": "the-green-mile-1999",
+      "title": "The Green Mile",
+      "year": 1999,
+      "language": "en",
+      "difficulty": "easy",
+      "genres": ["Crime", "Drama", "Fantasy"],
+      "director": "Frank Darabont",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Late 1990s release"},
+        {"level": 2, "type": "genre", "text": "Crime / Drama / Fantasy — Compassionate supernatural drama set in a Depression-era cellblock"},
+        {"level": 3, "type": "creative", "text": "Directed by Frank Darabont"},
+        {"level": 4, "type": "hook", "text": "A veteran guard on a Southern death row begins to doubt an enormous inmate's guilt after witnessing unexplained healing powers."}
+      ]
+    },
+    {
+      "id": "gladiator-2000",
+      "title": "Gladiator",
+      "year": 2000,
+      "language": "en",
+      "difficulty": "easy",
+      "genres": ["Action", "Adventure", "Drama"],
+      "director": "Ridley Scott",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Early 2000s release"},
+        {"level": 2, "type": "genre", "text": "Action / Adventure / Drama — Sweeping historical action epic of betrayal and vengeance"},
+        {"level": 3, "type": "creative", "text": "Directed by Ridley Scott"},
+        {"level": 4, "type": "hook", "text": "Betrayed by a jealous imperial heir and stripped of his family, a fallen general survives arena combat to challenge Rome's new ruler."}
+      ]
+    },
+    {
+      "id": "the-departed-2006",
+      "title": "The Departed",
+      "year": 2006,
+      "language": "en",
+      "difficulty": "easy",
+      "genres": ["Crime", "Drama", "Thriller"],
+      "director": "Martin Scorsese",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Mid-2000s release"},
+        {"level": 2, "type": "genre", "text": "Crime / Drama / Thriller — Taut Boston undercover thriller driven by double identities"},
+        {"level": 3, "type": "creative", "text": "Directed by Martin Scorsese"},
+        {"level": 4, "type": "hook", "text": "A police mole inside a crime syndicate and a mobster hidden inside the state troopers race to unmask each other before either is exposed."}
+      ]
+    },
+    {
+      "id": "the-prestige-2006",
+      "title": "The Prestige",
+      "year": 2006,
+      "language": "en",
+      "difficulty": "medium",
+      "genres": ["Drama", "Mystery", "Sci-Fi"],
+      "director": "Christopher Nolan",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Mid-2000s release"},
+        {"level": 2, "type": "genre", "text": "Drama / Mystery / Sci-Fi — Obsessive period mystery about illusion and bitter rivalry"},
+        {"level": 3, "type": "creative", "text": "Directed by Christopher Nolan"},
+        {"level": 4, "type": "hook", "text": "Two turn-of-the-century stage magicians escalate a personal feud into dangerous lengths while trying to outdo one impossible trick."}
+      ]
+    },
+    {
+      "id": "whiplash-2014",
+      "title": "Whiplash",
+      "year": 2014,
+      "language": "en",
+      "difficulty": "medium",
+      "genres": ["Drama", "Music"],
+      "director": "Damien Chazelle",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Mid-2010s release"},
+        {"level": 2, "type": "genre", "text": "Drama / Music — Pressure-cooker music drama about obsession and perfectionism"},
+        {"level": 3, "type": "creative", "text": "Directed by Damien Chazelle"},
+        {"level": 4, "type": "hook", "text": "An ambitious young jazz drummer enrolls under a ruthless conservatory instructor whose brutal methods test the line between greatness and harm."}
+      ]
+    },
+    {
+      "id": "casablanca-1942",
+      "title": "Casablanca",
+      "year": 1942,
+      "language": "en",
+      "difficulty": "medium",
+      "genres": ["Drama", "Romance", "War"],
+      "director": "Michael Curtiz",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Early 1940s release"},
+        {"level": 2, "type": "genre", "text": "Drama / Romance / War — Wartime romantic drama framed by intrigue and sacrifice"},
+        {"level": 3, "type": "creative", "text": "Directed by Michael Curtiz"},
+        {"level": 4, "type": "hook", "text": "A cynical nightclub owner in North Africa faces an old heartbreak when a former lover arrives seeking exit papers for her resistance-leader husband."}
+      ]
+    },
+    {
+      "id": "citizen-kane-1941",
+      "title": "Citizen Kane",
+      "year": 1941,
+      "language": "en",
+      "difficulty": "medium",
+      "genres": ["Drama", "Mystery"],
+      "director": "Orson Welles",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Early 1940s release"},
+        {"level": 2, "type": "genre", "text": "Drama / Mystery — Innovative journalistic mystery examining ambition and isolation"},
+        {"level": 3, "type": "creative", "text": "Directed by Orson Welles"},
+        {"level": 4, "type": "hook", "text": "Reporters interview associates of a deceased newspaper magnate to uncover what his mysterious final spoken word truly meant."}
+      ]
+    },
+    {
+      "id": "psycho-1960",
+      "title": "Psycho",
+      "year": 1960,
+      "language": "en",
+      "difficulty": "easy",
+      "genres": ["Horror", "Mystery", "Thriller"],
+      "director": "Alfred Hitchcock",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Early 1960s release"},
+        {"level": 2, "type": "genre", "text": "Horror / Mystery / Thriller — Stark monochrome suspense thriller with a famous mid-story turn"},
+        {"level": 3, "type": "creative", "text": "Directed by Alfred Hitchcock"},
+        {"level": 4, "type": "hook", "text": "After stealing cash from her employer, a fleeing secretary stops overnight at an isolated roadside motel run by a nervous caretaker."}
+      ]
+    },
+    {
+      "id": "rear-window-1954",
+      "title": "Rear Window",
+      "year": 1954,
+      "language": "en",
+      "difficulty": "medium",
+      "genres": ["Mystery", "Thriller"],
+      "director": "Alfred Hitchcock",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Mid-1950s release"},
+        {"level": 2, "type": "genre", "text": "Mystery / Thriller — Claustrophobic voyeuristic mystery staged from one apartment"},
+        {"level": 3, "type": "creative", "text": "Directed by Alfred Hitchcock"},
+        {"level": 4, "type": "hook", "text": "Confined to a wheelchair with a broken leg, a magazine photographer passes the heat wave watching neighbors and suspects a foul crime across the courtyard."}
+      ]
+    },
+    {
+      "id": "vertigo-1958",
+      "title": "Vertigo",
+      "year": 1958,
+      "language": "en",
+      "difficulty": "medium",
+      "genres": ["Mystery", "Romance", "Thriller"],
+      "director": "Alfred Hitchcock",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Late 1950s release"},
+        {"level": 2, "type": "genre", "text": "Mystery / Romance / Thriller — Dreamlike romantic thriller obsessed with memory and illusion"},
+        {"level": 3, "type": "creative", "text": "Directed by Alfred Hitchcock"},
+        {"level": 4, "type": "hook", "text": "A former detective struggling with acrophobia is hired to tail an old friend's troubled wife through San Francisco's misty streets."}
+      ]
+    },
+    {
+      "id": "12-angry-men-1957",
+      "title": "12 Angry Men",
+      "year": 1957,
+      "language": "en",
+      "difficulty": "medium",
+      "genres": ["Crime", "Drama"],
+      "director": "Sidney Lumet",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Late 1950s release"},
+        {"level": 2, "type": "genre", "text": "Crime / Drama — Chamber courtroom drama propelled by argument and doubt"},
+        {"level": 3, "type": "creative", "text": "Directed by Sidney Lumet"},
+        {"level": 4, "type": "hook", "text": "Inside a stifling deliberation room, one skeptical juror pushes eleven impatient peers to re-examine a seemingly open-and-shut murder trial."}
+      ]
+    },
+    {
+      "id": "2001-a-space-odyssey-1968",
+      "title": "2001: A Space Odyssey",
+      "year": 1968,
+      "language": "en",
+      "difficulty": "hard",
+      "genres": ["Adventure", "Sci-Fi"],
+      "director": "Stanley Kubrick",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Late 1960s release"},
+        {"level": 2, "type": "genre", "text": "Adventure / Sci-Fi — Hypnotic slow-burn science fiction spanning human evolution"},
+        {"level": 3, "type": "creative", "text": "Directed by Stanley Kubrick"},
+        {"level": 4, "type": "hook", "text": "After an enigmatic slab turns up buried on the Moon, a deep-space crew heads toward Jupiter alongside a dangerously calm shipboard computer."}
+      ]
+    },
+    {
+      "id": "a-clockwork-orange-1971",
+      "title": "A Clockwork Orange",
+      "year": 1971,
+      "language": "en",
+      "difficulty": "medium",
+      "genres": ["Crime", "Sci-Fi"],
+      "director": "Stanley Kubrick",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Early 1970s release"},
+        {"level": 2, "type": "genre", "text": "Crime / Sci-Fi — Provocative dystopian satire blending classical music and state control"},
+        {"level": 3, "type": "creative", "text": "Directed by Stanley Kubrick"},
+        {"level": 4, "type": "hook", "text": "A charismatic young delinquent in a bleak future undergoes experimental behavioral conditioning designed to strip away his capacity for violence."}
+      ]
+    },
+    {
+      "id": "the-shining-1980",
+      "title": "The Shining",
+      "year": 1980,
+      "language": "en",
+      "difficulty": "easy",
+      "genres": ["Drama", "Horror"],
+      "director": "Stanley Kubrick",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Early 1980s release"},
+        {"level": 2, "type": "genre", "text": "Drama / Horror — Cold slow-burn horror rooted in cabin fever and dread"},
+        {"level": 3, "type": "creative", "text": "Directed by Stanley Kubrick"},
+        {"level": 4, "type": "hook", "text": "A struggling writer accepts a winter caretaker job at a snowbound mountain resort, where isolation begins to unravel his sanity around his family."}
+      ]
+    },
+    {
+      "id": "apocalypse-now-1979",
+      "title": "Apocalypse Now",
+      "year": 1979,
+      "language": "en",
+      "difficulty": "medium",
+      "genres": ["Drama", "Mystery", "War"],
+      "director": "Francis Ford Coppola",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Late 1970s release"},
+        {"level": 2, "type": "genre", "text": "Drama / Mystery / War — Surreal war odyssey drifting from order into madness"},
+        {"level": 3, "type": "creative", "text": "Directed by Francis Ford Coppola"},
+        {"level": 4, "type": "hook", "text": "During the Vietnam conflict, a weary captain navigates a gunboat deep upriver with classified orders to track down a renegade colonel."}
+      ]
+    },
+    {
+      "id": "taxi-driver-1976",
+      "title": "Taxi Driver",
+      "year": 1976,
+      "language": "en",
+      "difficulty": "easy",
+      "genres": ["Crime", "Drama"],
+      "director": "Martin Scorsese",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Mid-1970s release"},
+        {"level": 2, "type": "genre", "text": "Crime / Drama — Grimy nocturnal character study of urban alienation"},
+        {"level": 3, "type": "creative", "text": "Directed by Martin Scorsese"},
+        {"level": 4, "type": "hook", "text": "An insomniac veteran working overnight shifts in Manhattan grows fixated on cleaning up streets he views as hopelessly corrupt."}
+      ]
+    },
+    {
+      "id": "raging-bull-1980",
+      "title": "Raging Bull",
+      "year": 1980,
+      "language": "en",
+      "difficulty": "medium",
+      "genres": ["Biography", "Drama", "Sport"],
+      "director": "Martin Scorsese",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Early 1980s release"},
+        {"level": 2, "type": "genre", "text": "Biography / Drama / Sport — Stark black-and-white sports biography of self-destruction"},
+        {"level": 3, "type": "creative", "text": "Directed by Martin Scorsese"},
+        {"level": 4, "type": "hook", "text": "A fierce middleweight contender channels relentless rage into boxing glory while jealousy and temper wreck everything outside the ring."}
+      ]
+    },
+    {
+      "id": "jaws-1975",
+      "title": "Jaws",
+      "year": 1975,
+      "language": "en",
+      "difficulty": "easy",
+      "genres": ["Adventure", "Thriller"],
+      "director": "Steven Spielberg",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Mid-1970s release"},
+        {"level": 2, "type": "genre", "text": "Adventure / Thriller — Sunlit summer thriller turning a beach town tense"},
+        {"level": 3, "type": "creative", "text": "Directed by Steven Spielberg"},
+        {"level": 4, "type": "hook", "text": "When attacks strike a resort island right before peak tourist season, a hesitant sheriff joins a marine scientist and a grizzled fisherman at sea."}
+      ]
+    },
+    {
+      "id": "jurassic-park-1993",
+      "title": "Jurassic Park",
+      "year": 1993,
+      "language": "en",
+      "difficulty": "easy",
+      "genres": ["Action", "Adventure", "Sci-Fi"],
+      "director": "Steven Spielberg",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Mid-1990s release"},
+        {"level": 2, "type": "genre", "text": "Action / Adventure / Sci-Fi — Wonder-filled adventure thriller where ambition outpaces safety"},
+        {"level": 3, "type": "creative", "text": "Directed by Steven Spielberg"},
+        {"level": 4, "type": "hook", "text": "Before opening an island theme park stocked with resurrected prehistoric creatures, a billionaire invites skeptical experts for a preview tour gone wrong."}
+      ]
+    },
+    {
+      "id": "et-the-extra-terrestrial-1982",
+      "title": "E.T. the Extra-Terrestrial",
+      "year": 1982,
+      "language": "en",
+      "difficulty": "hard",
+      "genres": ["Family", "Sci-Fi"],
+      "director": "Steven Spielberg",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Early 1980s release"},
+        {"level": 2, "type": "genre", "text": "Family / Sci-Fi — Heartfelt suburban science-fiction fable about childhood loyalty"},
+        {"level": 3, "type": "creative", "text": "Directed by Steven Spielberg"},
+        {"level": 4, "type": "hook", "text": "A lonely ten-year-old discovers a stranded visitor hiding in his backyard shed and secretly plots a way to help it phone across the stars."}
+      ]
+    },
+    {
+      "id": "raiders-of-the-lost-ark-1981",
+      "title": "Raiders of the Lost Ark",
+      "year": 1981,
+      "language": "en",
+      "difficulty": "medium",
+      "genres": ["Action", "Adventure"],
+      "director": "Steven Spielberg",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Early 1980s release"},
+        {"level": 2, "type": "genre", "text": "Action / Adventure — Pulp globe-trotting adventure modeled on classic serials"},
+        {"level": 3, "type": "creative", "text": "Directed by Steven Spielberg"},
+        {"level": 4, "type": "hook", "text": "A whip-smart archaeology professor races rival wartime agents across deserts and tombs to secure a legendary ancient relic first."}
+      ]
+    },
+    {
+      "id": "schindlers-list-1993",
+      "title": "Schindler's List",
+      "year": 1993,
+      "language": "en",
+      "difficulty": "medium",
+      "genres": ["Biography", "Drama", "History"],
+      "director": "Steven Spielberg",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Mid-1990s release"},
+        {"level": 2, "type": "genre", "text": "Biography / Drama / History — Somber historical biography shot mostly in stark monochrome"},
+        {"level": 3, "type": "creative", "text": "Directed by Steven Spielberg"},
+        {"level": 4, "type": "hook", "text": "A pragmatic wartime industrialist uses his factory, bribes, and personal fortune to shield over a thousand vulnerable workers from persecution."}
+      ]
+    },
+    {
+      "id": "back-to-the-future-1985",
+      "title": "Back to the Future",
+      "year": 1985,
+      "language": "en",
+      "difficulty": "easy",
+      "genres": ["Adventure", "Comedy", "Sci-Fi"],
+      "director": "Robert Zemeckis",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Mid-1980s release"},
+        {"level": 2, "type": "genre", "text": "Adventure / Comedy / Sci-Fi — Breezy science-fiction comedy driven by ticking-clock paradoxes"},
+        {"level": 3, "type": "creative", "text": "Directed by Robert Zemeckis"},
+        {"level": 4, "type": "hook", "text": "Accidentally sent three decades earlier in an eccentric inventor's modified sports car, a teenager must make sure his young parents still fall in love."}
+      ]
+    },
+    {
+      "id": "star-wars-1977",
+      "title": "Star Wars",
+      "year": 1977,
+      "language": "en",
+      "difficulty": "easy",
+      "genres": ["Action", "Adventure", "Fantasy"],
+      "director": "George Lucas",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Late 1970s release"},
+        {"level": 2, "type": "genre", "text": "Action / Adventure / Fantasy — Mythic space-fantasy adventure pitting rebels against an empire"},
+        {"level": 3, "type": "creative", "text": "Directed by George Lucas"},
+        {"level": 4, "type": "hook", "text": "A restless desert farm boy joins an aging hermit, a smuggler, and a daring princess to carry stolen blueprints toward a massive orbital fortress."}
+      ]
+    },
+    {
+      "id": "the-empire-strikes-back-1980",
+      "title": "The Empire Strikes Back",
+      "year": 1980,
+      "language": "en",
+      "difficulty": "medium",
+      "genres": ["Action", "Adventure", "Fantasy"],
+      "director": "Irvin Kershner",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Early 1980s release"},
+        {"level": 2, "type": "genre", "text": "Action / Adventure / Fantasy — Darker middle-chapter space fantasy raising personal stakes"},
+        {"level": 3, "type": "creative", "text": "Directed by Irvin Kershner"},
+        {"level": 4, "type": "hook", "text": "As imperial forces scatter the rebellion from an ice base, a young pilot seeks swamp-bound training while his friends flee into a cloud city trap."}
+      ]
+    },
+    {
+      "id": "return-of-the-jedi-1983",
+      "title": "Return of the Jedi",
+      "year": 1983,
+      "language": "en",
+      "difficulty": "medium",
+      "genres": ["Action", "Adventure", "Fantasy"],
+      "director": "Richard Marquand",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Mid-1980s release"},
+        {"level": 2, "type": "genre", "text": "Action / Adventure / Fantasy — Climactic space-fantasy finale balancing redemption and siege"},
+        {"level": 3, "type": "creative", "text": "Directed by Richard Marquand"},
+        {"level": 4, "type": "hook", "text": "After rescuing a frozen friend from a desert crime lord, rebels mount a coordinated assault on a half-built battle station as one hero confronts family truth."}
+      ]
+    },
+    {
+      "id": "alien-1979",
+      "title": "Alien",
+      "year": 1979,
+      "language": "en",
+      "difficulty": "easy",
+      "genres": ["Horror", "Sci-Fi"],
+      "director": "Ridley Scott",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Late 1970s release"},
+        {"level": 2, "type": "genre", "text": "Horror / Sci-Fi — Claustrophobic blue-collar horror trapped in deep space"},
+        {"level": 3, "type": "creative", "text": "Directed by Ridley Scott"},
+        {"level": 4, "type": "hook", "text": "Awakened early to answer a faint beacon on a bleak planetoid, a commercial towing crew unknowingly brings a fast-growing predator back aboard."}
+      ]
+    },
+    {
+      "id": "aliens-1986",
+      "title": "Aliens",
+      "year": 1986,
+      "language": "en",
+      "difficulty": "easy",
+      "genres": ["Action", "Adventure", "Sci-Fi"],
+      "director": "James Cameron",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Mid-1980s release"},
+        {"level": 2, "type": "genre", "text": "Action / Adventure / Sci-Fi — High-octane science-fiction action sequel with military grit"},
+        {"level": 3, "type": "creative", "text": "Directed by James Cameron"},
+        {"level": 4, "type": "hook", "text": "Decades after surviving a freighter nightmare, the lone witness returns alongside colonial marines to investigate a colony that abruptly went silent."}
+      ]
+    },
+    {
+      "id": "blade-runner-1982",
+      "title": "Blade Runner",
+      "year": 1982,
+      "language": "en",
+      "difficulty": "easy",
+      "genres": ["Action", "Drama", "Sci-Fi"],
+      "director": "Ridley Scott",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Early 1980s release"},
+        {"level": 2, "type": "genre", "text": "Action / Drama / Sci-Fi — Neon-drenched noir questioning memory and personhood"},
+        {"level": 3, "type": "creative", "text": "Directed by Ridley Scott"},
+        {"level": 4, "type": "hook", "text": "In a rainy futuristic metropolis, a burnt-out specialist is tasked with tracking down four lifelike synthetic fugitives who slipped back onto Earth."}
+      ]
+    },
+    {
+      "id": "the-terminator-1984",
+      "title": "The Terminator",
+      "year": 1984,
+      "language": "en",
+      "difficulty": "easy",
+      "genres": ["Action", "Sci-Fi"],
+      "director": "James Cameron",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Mid-1980s release"},
+        {"level": 2, "type": "genre", "text": "Action / Sci-Fi — Relentless low-budget science-fiction chase thriller"},
+        {"level": 3, "type": "creative", "text": "Directed by James Cameron"},
+        {"level": 4, "type": "hook", "text": "A seemingly ordinary waitress discovers she is the target of an unstoppable cybernetic hunter sent backward from a ruined future."}
+      ]
+    },
+    {
+      "id": "terminator-2-judgment-day-1991",
+      "title": "Terminator 2: Judgment Day",
+      "year": 1991,
+      "language": "en",
+      "difficulty": "hard",
+      "genres": ["Action", "Sci-Fi"],
+      "director": "James Cameron",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Early 1990s release"},
+        {"level": 2, "type": "genre", "text": "Action / Sci-Fi — Monumental action sequel reversing hunter and protector"},
+        {"level": 3, "type": "creative", "text": "Directed by James Cameron"},
+        {"level": 4, "type": "hook", "text": "A rebellious youngster and his fiercely prepared mother rely on an unlikely reprogrammed guardian to outrun a shape-shifting liquid-metal assassin."}
+      ]
+    },
+    {
+      "id": "die-hard-1988",
+      "title": "Die Hard",
+      "year": 1988,
+      "language": "en",
+      "difficulty": "easy",
+      "genres": ["Action", "Thriller"],
+      "director": "John McTiernan",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Late 1980s release"},
+        {"level": 2, "type": "genre", "text": "Action / Thriller — Tight single-building holiday action thriller with wry humor"},
+        {"level": 3, "type": "creative", "text": "Directed by John McTiernan"},
+        {"level": 4, "type": "hook", "text": "An off-duty New York cop visiting his estranged spouse winds up barefoot and outgunned inside a skyscraper seized during an office party."}
+      ]
+    },
+    {
+      "id": "the-fellowship-of-the-ring-2001",
+      "title": "The Lord of the Rings: The Fellowship of the Ring",
+      "year": 2001,
+      "language": "en",
+      "difficulty": "medium",
+      "genres": ["Action", "Adventure", "Fantasy"],
+      "director": "Peter Jackson",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Early 2000s release"},
+        {"level": 2, "type": "genre", "text": "Action / Adventure / Fantasy — Grand high-fantasy journey launching a sweeping trilogy"},
+        {"level": 3, "type": "creative", "text": "Directed by Peter Jackson"},
+        {"level": 4, "type": "hook", "text": "Inheriting an ancient golden band carrying dark power, a quiet halfling joins nine disparate travelers setting out to carry it far from home."}
+      ]
+    },
+    {
+      "id": "the-two-towers-2002",
+      "title": "The Lord of the Rings: The Two Towers",
+      "year": 2002,
+      "language": "en",
+      "difficulty": "medium",
+      "genres": ["Action", "Adventure", "Fantasy"],
+      "director": "Peter Jackson",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Early 2000s release"},
+        {"level": 2, "type": "genre", "text": "Action / Adventure / Fantasy — Splitting high-fantasy epic pairing siege warfare and mistrust"},
+        {"level": 3, "type": "creative", "text": "Directed by Peter Jackson"},
+        {"level": 4, "type": "hook", "text": "With their company fractured into separate paths, loyal companions rally a threatened kingdom while two small travelers rely on a treacherous guide."}
+      ]
+    },
+    {
+      "id": "the-return-of-the-king-2003",
+      "title": "The Lord of the Rings: The Return of the King",
+      "year": 2003,
+      "language": "en",
+      "difficulty": "medium",
+      "genres": ["Action", "Adventure", "Fantasy"],
+      "director": "Peter Jackson",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Mid-2000s release"},
+        {"level": 2, "type": "genre", "text": "Action / Adventure / Fantasy — Monumental fantasy finale uniting sacrifice and endurance"},
+        {"level": 3, "type": "creative", "text": "Directed by Peter Jackson"},
+        {"level": 4, "type": "hook", "text": "Armies converge on a crumbling white citadel in a desperate distraction while exhausted friends push onward across volcanic ash to finish their quest."}
+      ]
+    },
+    {
+      "id": "titanic-1997",
+      "title": "Titanic",
+      "year": 1997,
+      "language": "en",
+      "difficulty": "easy",
+      "genres": ["Drama", "Romance"],
+      "director": "James Cameron",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Late 1990s release"},
+        {"level": 2, "type": "genre", "text": "Drama / Romance — Lavish period disaster romance told through a framed memory"},
+        {"level": 3, "type": "creative", "text": "Directed by James Cameron"},
+        {"level": 4, "type": "hook", "text": "A penniless young artist and a wealthy debutante bound for an unwanted engagement fall in love aboard a doomed luxury ocean liner."}
+      ]
+    },
+    {
+      "id": "avatar-2009",
+      "title": "Avatar",
+      "year": 2009,
+      "language": "en",
+      "difficulty": "easy",
+      "genres": ["Action", "Adventure", "Sci-Fi"],
+      "director": "James Cameron",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Late 2000s release"},
+        {"level": 2, "type": "genre", "text": "Action / Adventure / Sci-Fi — Lush environmental science-fiction spectacle on an alien moon"},
+        {"level": 3, "type": "creative", "text": "Directed by James Cameron"},
+        {"level": 4, "type": "hook", "text": "A paralyzed veteran pilots a remotely linked biological body to infiltrate a forest tribe, only to reconsider his loyalties when mining threatens their home."}
+      ]
+    },
+    {
+      "id": "braveheart-1995",
+      "title": "Braveheart",
+      "year": 1995,
+      "language": "en",
+      "difficulty": "easy",
+      "genres": ["Biography", "Drama", "War"],
+      "director": "Mel Gibson",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Mid-1990s release"},
+        {"level": 2, "type": "genre", "text": "Biography / Drama / War — Sweeping medieval war drama fueled by loss and rebellion"},
+        {"level": 3, "type": "creative", "text": "Directed by Mel Gibson"},
+        {"level": 4, "type": "hook", "text": "After a brutal personal tragedy sparks outrage in his Scottish village, a determined commoner rallies rival clans against English rule."}
+      ]
+    },
+    {
+      "id": "the-sixth-sense-1999",
+      "title": "The Sixth Sense",
+      "year": 1999,
+      "language": "en",
+      "difficulty": "easy",
+      "genres": ["Drama", "Mystery", "Thriller"],
+      "director": "M. Night Shyamalan",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Late 1990s release"},
+        {"level": 2, "type": "genre", "text": "Drama / Mystery / Thriller — Quiet supernatural mystery anchored in grief and empathy"},
+        {"level": 3, "type": "creative", "text": "Directed by M. Night Shyamalan"},
+        {"level": 4, "type": "hook", "text": "A remorseful child psychologist tries to help a frightened young boy who insists he can perceive troubled spirits lingering among the living."}
+      ]
+    },
+    {
+      "id": "memento-2000",
+      "title": "Memento",
+      "year": 2000,
+      "language": "en",
+      "difficulty": "medium",
+      "genres": ["Mystery", "Thriller"],
+      "director": "Christopher Nolan",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Early 2000s release"},
+        {"level": 2, "type": "genre", "text": "Mystery / Thriller — Reverse-chronology neo-noir puzzle about fragile memory"},
+        {"level": 3, "type": "creative", "text": "Directed by Christopher Nolan"},
+        {"level": 4, "type": "hook", "text": "Unable to form new short-term memories after a violent attack, a man pieces together notes, snapshots, and tattoos to track his spouse's killer."}
+      ]
+    },
+    {
+      "id": "no-country-for-old-men-2007",
+      "title": "No Country for Old Men",
+      "year": 2007,
+      "language": "en",
+      "difficulty": "medium",
+      "genres": ["Crime", "Drama", "Thriller"],
+      "director": "Joel Coen & Ethan Coen",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Late 2000s release"},
+        {"level": 2, "type": "genre", "text": "Crime / Drama / Thriller — Sparse modern Western thriller shadowed by fate and silence"},
+        {"level": 3, "type": "creative", "text": "Directed by Joel Coen & Ethan Coen"},
+        {"level": 4, "type": "hook", "text": "After stumbling upon a deserted desert drug deal and taking a briefcase of cash, a welder draws the pursuit of an implacable, quiet killer."}
+      ]
+    },
+    {
+      "id": "there-will-be-blood-2007",
+      "title": "There Will Be Blood",
+      "year": 2007,
+      "language": "en",
+      "difficulty": "medium",
+      "genres": ["Drama"],
+      "director": "Paul Thomas Anderson",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Late 2000s release"},
+        {"level": 2, "type": "genre", "text": "Drama — Brooding turn-of-the-century character study of ruthless ambition"},
+        {"level": 3, "type": "creative", "text": "Directed by Paul Thomas Anderson"},
+        {"level": 4, "type": "hook", "text": "A fiercely driven prospector transforms a quiet farming town into a booming oil field while clashing with an equally ambitious young preacher."}
+      ]
+    },
+    {
+      "id": "the-social-network-2010",
+      "title": "The Social Network",
+      "year": 2010,
+      "language": "en",
+      "difficulty": "easy",
+      "genres": ["Biography", "Drama"],
+      "director": "David Fincher",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Early 2010s release"},
+        {"level": 2, "type": "genre", "text": "Biography / Drama — Razor-sharp contemporary drama structured around legal depositions"},
+        {"level": 3, "type": "creative", "text": "Directed by David Fincher"},
+        {"level": 4, "type": "hook", "text": "What starts as a late-night dorm coding project rapidly balloons into a global platform, tearing apart friendships amidst bitter ownership lawsuits."}
+      ]
+    },
+    {
+      "id": "django-unchained-2012",
+      "title": "Django Unchained",
+      "year": 2012,
+      "language": "en",
+      "difficulty": "hard",
+      "genres": ["Drama", "Western"],
+      "director": "Quentin Tarantino",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Early 2010s release"},
+        {"level": 2, "type": "genre", "text": "Drama / Western — Stylized revisionist Western pairing sharp wit and vengeance"},
+        {"level": 3, "type": "creative", "text": "Directed by Quentin Tarantino"},
+        {"level": 4, "type": "hook", "text": "Freed by a courteous German bounty hunter in the antebellum South, a skilled marksman rides alongside him hoping to rescue his enslaved wife."}
+      ]
+    },
+    {
+      "id": "inglourious-basterds-2009",
+      "title": "Inglourious Basterds",
+      "year": 2009,
+      "language": "en",
+      "difficulty": "hard",
+      "genres": ["Adventure", "Drama", "War"],
+      "director": "Quentin Tarantino",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Late 2000s release"},
+        {"level": 2, "type": "genre", "text": "Adventure / Drama / War — Audacious alternate-history war thriller built on tense conversations"},
+        {"level": 3, "type": "creative", "text": "Directed by Quentin Tarantino"},
+        {"level": 4, "type": "hook", "text": "In occupied France, a Jewish theater owner plotting revenge and a squad of guerrilla soldiers converge on the same premiere night packed with regime leaders."}
+      ]
+    },
+    {
+      "id": "the-wolf-of-wall-street-2013",
+      "title": "The Wolf of Wall Street",
+      "year": 2013,
+      "language": "en",
+      "difficulty": "medium",
+      "genres": ["Biography", "Comedy", "Crime"],
+      "director": "Martin Scorsese",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Mid-2010s release"},
+        {"level": 2, "type": "genre", "text": "Biography / Comedy / Crime — Manic satirical crime comedy about unchecked financial excess"},
+        {"level": 3, "type": "creative", "text": "Directed by Martin Scorsese"},
+        {"level": 4, "type": "hook", "text": "An ambitious young broker builds a wildly lucrative penny-stock empire fueled by brazen hype, outrageous parties, and growing federal scrutiny."}
+      ]
+    },
+    {
+      "id": "mad-max-fury-road-2015",
+      "title": "Mad Max: Fury Road",
+      "year": 2015,
+      "language": "en",
+      "difficulty": "medium",
+      "genres": ["Action", "Adventure", "Sci-Fi"],
+      "director": "George Miller",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Mid-2010s release"},
+        {"level": 2, "type": "genre", "text": "Action / Adventure / Sci-Fi — Relentless kinetic chase thriller set across a scorched wasteland"},
+        {"level": 3, "type": "creative", "text": "Directed by George Miller"},
+        {"level": 4, "type": "hook", "text": "A rebellious rig driver smuggling five captive women out of a tyrant's fortress forms a tense alliance with a haunted loner to outrun an armada."}
+      ]
+    },
+    {
+      "id": "arrival-2016",
+      "title": "Arrival",
+      "year": 2016,
+      "language": "en",
+      "difficulty": "easy",
+      "genres": ["Drama", "Sci-Fi"],
+      "director": "Denis Villeneuve",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Mid-2010s release"},
+        {"level": 2, "type": "genre", "text": "Drama / Sci-Fi — Thoughtful first-contact science fiction centered on language"},
+        {"level": 3, "type": "creative", "text": "Directed by Denis Villeneuve"},
+        {"level": 4, "type": "hook", "text": "When twelve colossal curved vessels hover silently around Earth, a grieving linguist races to decipher their written symbols before nations strike first."}
+      ]
+    },
+    {
+      "id": "la-la-land-2016",
+      "title": "La La Land",
+      "year": 2016,
+      "language": "en",
+      "difficulty": "easy",
+      "genres": ["Comedy", "Drama", "Music"],
+      "director": "Damien Chazelle",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Mid-2010s release"},
+        {"level": 2, "type": "genre", "text": "Comedy / Drama / Music — Bittersweet contemporary musical ode to artistic dreams"},
+        {"level": 3, "type": "creative", "text": "Directed by Damien Chazelle"},
+        {"level": 4, "type": "hook", "text": "An aspiring actress and a traditional jazz pianist fall for each other in sunny Los Angeles while success pulls their ambitions in opposite directions."}
+      ]
+    },
+    {
+      "id": "get-out-2017",
+      "title": "Get Out",
+      "year": 2017,
+      "language": "en",
+      "difficulty": "easy",
+      "genres": ["Horror", "Mystery", "Thriller"],
+      "director": "Jordan Peele",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Late 2010s release"},
+        {"level": 2, "type": "genre", "text": "Horror / Mystery / Thriller — Sharp social horror-thriller laced with uncanny humor"},
+        {"level": 3, "type": "creative", "text": "Directed by Jordan Peele"},
+        {"level": 4, "type": "hook", "text": "A young photographer visits his girlfriend's affluent countryside estate for a weekend, where overly polite hosts conceal an unsettling secret."}
+      ]
+    },
+    {
+      "id": "joker-2019",
+      "title": "Joker",
+      "year": 2019,
+      "language": "en",
+      "difficulty": "easy",
+      "genres": ["Crime", "Drama", "Thriller"],
+      "director": "Todd Phillips",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Late 2010s release"},
+        {"level": 2, "type": "genre", "text": "Crime / Drama / Thriller — Grim character-driven drama tracking societal alienation"},
+        {"level": 3, "type": "creative", "text": "Directed by Todd Phillips"},
+        {"level": 4, "type": "hook", "text": "Repeatedly dismissed and struggling with isolation in a decaying city, a lonely party clown drifts from quiet desperation into violent infamy."}
+      ]
+    },
+    {
+      "id": "1917-2019",
+      "title": "1917",
+      "year": 2019,
+      "language": "en",
+      "difficulty": "hard",
+      "genres": ["Action", "Drama", "War"],
+      "director": "Sam Mendes",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Late 2010s release"},
+        {"level": 2, "type": "genre", "text": "Action / Drama / War — Urgent real-time illusion war drama across devastated trenches"},
+        {"level": 3, "type": "creative", "text": "Directed by Sam Mendes"},
+        {"level": 4, "type": "hook", "text": "Two young British corporals are ordered to sprint across perilous no-man's-land before dawn to halt an allied battalion walking straight into a trap."}
+      ]
+    },
+    {
+      "id": "dune-2021",
+      "title": "Dune",
+      "year": 2021,
+      "language": "en",
+      "difficulty": "easy",
+      "genres": ["Action", "Adventure", "Sci-Fi"],
+      "director": "Denis Villeneuve",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Early 2020s release"},
+        {"level": 2, "type": "genre", "text": "Action / Adventure / Sci-Fi — Austere grand-scale science fiction steeped in politics and prophecy"},
+        {"level": 3, "type": "creative", "text": "Directed by Denis Villeneuve"},
+        {"level": 4, "type": "hook", "text": "A noble family accepts stewardship of a harsh desert world that produces the galaxy's most vital substance, unaware rivals have already set a deadly snare."}
+      ]
+    },
+    {
+      "id": "oppenheimer-2023",
+      "title": "Oppenheimer",
+      "year": 2023,
+      "language": "en",
+      "difficulty": "medium",
+      "genres": ["Biography", "Drama", "History"],
+      "director": "Christopher Nolan",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Mid-2020s release"},
+        {"level": 2, "type": "genre", "text": "Biography / Drama / History — Dense historical drama spanning genius, hubris, and fallout"},
+        {"level": 3, "type": "creative", "text": "Directed by Christopher Nolan"},
+        {"level": 4, "type": "hook", "text": "A brilliant theoretical physicist leads a secretive wartime desert laboratory to unlock atomic power, then faces relentless scrutiny over its aftermath."}
+      ]
+    },
+    {
+      "id": "barbie-2023",
+      "title": "Barbie",
+      "year": 2023,
+      "language": "en",
+      "difficulty": "easy",
+      "genres": ["Adventure", "Comedy", "Fantasy"],
+      "director": "Greta Gerwig",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Mid-2020s release"},
+        {"level": 2, "type": "genre", "text": "Adventure / Comedy / Fantasy — Vibrant self-aware fantasy comedy satirizing identity and expectations"},
+        {"level": 3, "type": "creative", "text": "Directed by Greta Gerwig"},
+        {"level": 4, "type": "hook", "text": "When sudden existential worries disrupt her pastel-perfect utopia, a cheerful icon leaves home for the messy real world in search of answers."}
+      ]
+    },
+    {
+      "id": "the-wizard-of-oz-1939",
+      "title": "The Wizard of Oz",
+      "year": 1939,
+      "language": "en",
+      "difficulty": "easy",
+      "genres": ["Adventure", "Family", "Fantasy"],
+      "director": "Victor Fleming",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Late 1930s release"},
+        {"level": 2, "type": "genre", "text": "Adventure / Family / Fantasy — Beloved Technicolor musical fantasy built on wonder and courage"},
+        {"level": 3, "type": "creative", "text": "Directed by Victor Fleming"},
+        {"level": 4, "type": "hook", "text": "Swept away from her prairie farm by a fierce tornado, a young girl travels a glowing highway with three hesitant companions looking for a way home."}
+      ]
+    },
+    {
+      "id": "gone-with-the-wind-1939",
+      "title": "Gone with the Wind",
+      "year": 1939,
+      "language": "en",
+      "difficulty": "medium",
+      "genres": ["Drama", "Romance", "War"],
+      "director": "Victor Fleming",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Late 1930s release"},
+        {"level": 2, "type": "genre", "text": "Drama / Romance / War — Sprawling melodramatic epic set around a vanishing era"},
+        {"level": 3, "type": "creative", "text": "Directed by Victor Fleming"},
+        {"level": 4, "type": "hook", "text": "During and after the American Civil War, a willful Southern heiress fights to save her family estate while tangled in a tempestuous romance."}
+      ]
+    },
+    {
+      "id": "singin-in-the-rain-1952",
+      "title": "Singin' in the Rain",
+      "year": 1952,
+      "language": "en",
+      "difficulty": "medium",
+      "genres": ["Comedy", "Musical", "Romance"],
+      "director": "Stanley Donen & Gene Kelly",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Early 1950s release"},
+        {"level": 2, "type": "genre", "text": "Comedy / Musical / Romance — Effervescent Golden Age musical parodying early movie shifts"},
+        {"level": 3, "type": "creative", "text": "Directed by Stanley Donen & Gene Kelly"},
+        {"level": 4, "type": "hook", "text": "As synchronized sound arrives in Hollywood, a charming silent-era leading man scrambles to salvage a disastrous premiere despite a co-star's grating voice."}
+      ]
+    },
+    {
+      "id": "its-a-wonderful-life-1946",
+      "title": "It's a Wonderful Life",
+      "year": 1946,
+      "language": "en",
+      "difficulty": "medium",
+      "genres": ["Drama", "Family", "Fantasy"],
+      "director": "Frank Capra",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Mid-1940s release"},
+        {"level": 2, "type": "genre", "text": "Drama / Family / Fantasy — Warm holiday fantasy drama grounded in small-town sacrifice"},
+        {"level": 3, "type": "creative", "text": "Directed by Frank Capra"},
+        {"level": 4, "type": "hook", "text": "Facing financial ruin on Christmas Eve, a weary community banker is shown by a gentle novice angel how grim his town would look without him."}
+      ]
+    },
+    {
+      "id": "lawrence-of-arabia-1962",
+      "title": "Lawrence of Arabia",
+      "year": 1962,
+      "language": "en",
+      "difficulty": "medium",
+      "genres": ["Adventure", "Biography", "Drama"],
+      "director": "David Lean",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Early 1960s release"},
+        {"level": 2, "type": "genre", "text": "Adventure / Biography / Drama — Monumental desert biography examining myth and divided identity"},
+        {"level": 3, "type": "creative", "text": "Directed by David Lean"},
+        {"level": 4, "type": "hook", "text": "A bold, unconventional British officer helps unite disparate desert tribes against an empire, gradually becoming torn between two worlds."}
+      ]
+    },
+    {
+      "id": "dr-strangelove-1964",
+      "title": "Dr. Strangelove",
+      "year": 1964,
+      "language": "en",
+      "difficulty": "hard",
+      "genres": ["Comedy", "War"],
+      "director": "Stanley Kubrick",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Mid-1960s release"},
+        {"level": 2, "type": "genre", "text": "Comedy / War — Acidic Cold War satire staged largely inside a tense bunker"},
+        {"level": 3, "type": "creative", "text": "Directed by Stanley Kubrick"},
+        {"level": 4, "type": "hook", "text": "When a paranoid commander unilaterally orders a nuclear strike, panicked officials crowd into a war room trying to halt a catastrophic chain reaction."}
+      ]
+    },
+    {
+      "id": "the-sound-of-music-1965",
+      "title": "The Sound of Music",
+      "year": 1965,
+      "language": "en",
+      "difficulty": "easy",
+      "genres": ["Biography", "Drama", "Family"],
+      "director": "Robert Wise",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Mid-1960s release"},
+        {"level": 2, "type": "genre", "text": "Biography / Drama / Family — Joyful alpine family musical shadowed by rising political threat"},
+        {"level": 3, "type": "creative", "text": "Directed by Robert Wise"},
+        {"level": 4, "type": "hook", "text": "A spirited novice nun is sent to care for seven mischievous children of a widowed naval captain in Austria as storm clouds gather over Europe."}
+      ]
+    },
+    {
+      "id": "one-flew-over-the-cuckoos-nest-1975",
+      "title": "One Flew Over the Cuckoo's Nest",
+      "year": 1975,
+      "language": "en",
+      "difficulty": "hard",
+      "genres": ["Drama"],
+      "director": "Milos Forman",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Mid-1970s release"},
+        {"level": 2, "type": "genre", "text": "Drama — Poignant anti-authority drama balancing humor and rebellion"},
+        {"level": 3, "type": "creative", "text": "Directed by Milos Forman"},
+        {"level": 4, "type": "hook", "text": "A freewheeling drifter transferred to a strict psychiatric ward clashes with a calm, controlling head nurse while trying to lift fellow patients' spirits."}
+      ]
+    },
+    {
+      "id": "rocky-1976",
+      "title": "Rocky",
+      "year": 1976,
+      "language": "en",
+      "difficulty": "easy",
+      "genres": ["Drama", "Sport"],
+      "director": "John G. Avildsen",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Mid-1970s release"},
+        {"level": 2, "type": "genre", "text": "Drama / Sport — Gritty underdog sports drama centered on self-respect"},
+        {"level": 3, "type": "creative", "text": "Directed by John G. Avildsen"},
+        {"level": 4, "type": "hook", "text": "A struggling Philadelphia club fighter and collector gets an unlikely publicity shot at the heavyweight champion and resolves just to last the distance."}
+      ]
+    },
+    {
+      "id": "chinatown-1974",
+      "title": "Chinatown",
+      "year": 1974,
+      "language": "en",
+      "difficulty": "medium",
+      "genres": ["Drama", "Mystery", "Thriller"],
+      "director": "Roman Polanski",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Mid-1970s release"},
+        {"level": 2, "type": "genre", "text": "Drama / Mystery / Thriller — Sun-bleached neo-noir mystery exposing civic corruption"},
+        {"level": 3, "type": "creative", "text": "Directed by Roman Polanski"},
+        {"level": 4, "type": "hook", "text": "Hired for a routine infidelity check in drought-stricken Los Angeles, a sharp private eye uncovers a sprawling land-and-water conspiracy."}
+      ]
+    },
+    {
+      "id": "scarface-1983",
+      "title": "Scarface",
+      "year": 1983,
+      "language": "en",
+      "difficulty": "easy",
+      "genres": ["Crime", "Drama"],
+      "director": "Brian De Palma",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Mid-1980s release"},
+        {"level": 2, "type": "genre", "text": "Crime / Drama — Operatic neon crime tragedy charting ruthless ascent"},
+        {"level": 3, "type": "creative", "text": "Directed by Brian De Palma"},
+        {"level": 4, "type": "hook", "text": "Arriving in Miami with nothing but ambition, a defiant refugee claws his way to the top of a volatile smuggling empire before paranoia consumes him."}
+      ]
+    },
+    {
+      "id": "the-breakfast-club-1985",
+      "title": "The Breakfast Club",
+      "year": 1985,
+      "language": "en",
+      "difficulty": "easy",
+      "genres": ["Comedy", "Drama"],
+      "director": "John Hughes",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Mid-1980s release"},
+        {"level": 2, "type": "genre", "text": "Comedy / Drama — Intimate teen dramedy built around confession and empathy"},
+        {"level": 3, "type": "creative", "text": "Directed by John Hughes"},
+        {"level": 4, "type": "hook", "text": "Five high school students from clashing social cliques serve a Saturday detention together and realize they share more insecurities than stereotypes."}
+      ]
+    },
+    {
+      "id": "ferris-buellers-day-off-1986",
+      "title": "Ferris Bueller's Day Off",
+      "year": 1986,
+      "language": "en",
+      "difficulty": "medium",
+      "genres": ["Comedy"],
+      "director": "John Hughes",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Mid-1980s release"},
+        {"level": 2, "type": "genre", "text": "Comedy — Playful fourth-wall-breaking teen comedy set across Chicago"},
+        {"level": 3, "type": "creative", "text": "Directed by John Hughes"},
+        {"level": 4, "type": "hook", "text": "A relentlessly charming senior fakes illness to orchestrate one unforgettable truant adventure while an exasperated dean hunts for proof."}
+      ]
+    },
+    {
+      "id": "dead-poets-society-1989",
+      "title": "Dead Poets Society",
+      "year": 1989,
+      "language": "en",
+      "difficulty": "medium",
+      "genres": ["Comedy", "Drama"],
+      "director": "Peter Weir",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Late 1980s release"},
+        {"level": 2, "type": "genre", "text": "Comedy / Drama — Inspiring coming-of-age drama set inside a rigid boarding school"},
+        {"level": 3, "type": "creative", "text": "Directed by Peter Weir"},
+        {"level": 4, "type": "hook", "text": "An unconventional English teacher urges his buttoned-up prep school students to think independently and rediscover a banned literary circle."}
+      ]
+    },
+    {
+      "id": "the-lion-king-1994",
+      "title": "The Lion King",
+      "year": 1994,
+      "language": "en",
+      "difficulty": "easy",
+      "genres": ["Animation", "Adventure", "Drama"],
+      "director": "Roger Allers & Rob Minkoff",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Mid-1990s release"},
+        {"level": 2, "type": "genre", "text": "Animation / Adventure / Drama — Mythic animated musical fable drawing on classic royal tragedy"},
+        {"level": 3, "type": "creative", "text": "Directed by Roger Allers & Rob Minkoff"},
+        {"level": 4, "type": "hook", "text": "Tricked into believing he caused his father's death, a young savanna prince flees into carefree exile until duty calls him back to reclaim home."}
+      ]
+    },
+    {
+      "id": "toy-story-1995",
+      "title": "Toy Story",
+      "year": 1995,
+      "language": "en",
+      "difficulty": "easy",
+      "genres": ["Animation", "Adventure", "Comedy"],
+      "director": "John Lasseter",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Mid-1990s release"},
+        {"level": 2, "type": "genre", "text": "Animation / Adventure / Comedy — Pioneering animated buddy comedy about jealousy and friendship"},
+        {"level": 3, "type": "creative", "text": "Directed by John Lasseter"},
+        {"level": 4, "type": "hook", "text": "A loyal pull-string cowboy feels threatened when a flashy space ranger arrives for a boy's birthday, forcing the rivals to cooperate after getting lost."}
+      ]
+    },
+    {
+      "id": "finding-nemo-2003",
+      "title": "Finding Nemo",
+      "year": 2003,
+      "language": "en",
+      "difficulty": "easy",
+      "genres": ["Animation", "Adventure", "Comedy"],
+      "director": "Andrew Stanton",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Mid-2000s release"},
+        {"level": 2, "type": "genre", "text": "Animation / Adventure / Comedy — Warm animated ocean adventure celebrating letting go"},
+        {"level": 3, "type": "creative", "text": "Directed by Andrew Stanton"},
+        {"level": 4, "type": "hook", "text": "After a reckless dare lands a timid clownfish's only son in a dentist's aquarium, the anxious father crosses the reef alongside a forgetful companion."}
+      ]
+    },
+    {
+      "id": "up-2009",
+      "title": "Up",
+      "year": 2009,
+      "language": "en",
+      "difficulty": "easy",
+      "genres": ["Animation", "Adventure", "Comedy"],
+      "director": "Pete Docter",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Late 2000s release"},
+        {"level": 2, "type": "genre", "text": "Animation / Adventure / Comedy — Tender animated adventure mixing slapstick with quiet grief"},
+        {"level": 3, "type": "creative", "text": "Directed by Pete Docter"},
+        {"level": 4, "type": "hook", "text": "Determined to honor a late spouse's dream, a grumpy elderly widower ties thousands of balloons to his house and accidentally lifts off with a cheerful scout."}
+      ]
+    },
+    {
+      "id": "wall-e-2008",
+      "title": "WALL-E",
+      "year": 2008,
+      "language": "en",
+      "difficulty": "easy",
+      "genres": ["Animation", "Adventure", "Family"],
+      "director": "Andrew Stanton",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Late 2000s release"},
+        {"level": 2, "type": "genre", "text": "Animation / Adventure / Family — Nearly wordless animated romance wrapped in ecological fable"},
+        {"level": 3, "type": "creative", "text": "Directed by Andrew Stanton"},
+        {"level": 4, "type": "hook", "text": "Left behind alone to tidy a deserted, trash-choked Earth, a curious little compactor robot follows a sleek visiting probe across the galaxy."}
+      ]
+    },
+    {
+      "id": "inside-out-2015",
+      "title": "Inside Out",
+      "year": 2015,
+      "language": "en",
+      "difficulty": "easy",
+      "genres": ["Animation", "Adventure", "Comedy"],
+      "director": "Pete Docter",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Mid-2010s release"},
+        {"level": 2, "type": "genre", "text": "Animation / Adventure / Comedy — Inventive animated comedy exploring growing up from within"},
+        {"level": 3, "type": "creative", "text": "Directed by Pete Docter"},
+        {"level": 4, "type": "hook", "text": "When an eleven-year-old struggles with a cross-country move, the personified feelings running her mind scramble after Joy and Sadness vanish from headquarters."}
+      ]
+    },
+    {
+      "id": "shrek-2001",
+      "title": "Shrek",
+      "year": 2001,
+      "language": "en",
+      "difficulty": "easy",
+      "genres": ["Animation", "Adventure", "Comedy"],
+      "director": "Andrew Adamson & Vicky Jenson",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Early 2000s release"},
+        {"level": 2, "type": "genre", "text": "Animation / Adventure / Comedy — Irreverent animated fairy-tale parody fueled by mismatched charm"},
+        {"level": 3, "type": "creative", "text": "Directed by Andrew Adamson & Vicky Jenson"},
+        {"level": 4, "type": "hook", "text": "To clear displaced storybook misfits out of his peaceful swamp, a grumpy green ogre reluctantly strikes a deal to rescue a fiery princess."}
+      ]
+    },
+    {
+      "id": "the-incredibles-2004",
+      "title": "The Incredibles",
+      "year": 2004,
+      "language": "en",
+      "difficulty": "easy",
+      "genres": ["Animation", "Action", "Adventure"],
+      "director": "Brad Bird",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Mid-2000s release"},
+        {"level": 2, "type": "genre", "text": "Animation / Action / Adventure — Retro-styled animated superhero adventure framed as family comedy"},
+        {"level": 3, "type": "creative", "text": "Directed by Brad Bird"},
+        {"level": 4, "type": "hook", "text": "Forced into quiet suburban anonymity after costumed heroes are outlawed, a nostalgic powerhouse takes a secret gig that drags his whole family back into action."}
+      ]
+    },
+    {
+      "id": "harry-potter-and-the-sorcerers-stone-2001",
+      "title": "Harry Potter and the Sorcerer's Stone",
+      "year": 2001,
+      "language": "en",
+      "difficulty": "medium",
+      "genres": ["Adventure", "Family", "Fantasy"],
+      "director": "Chris Columbus",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Early 2000s release"},
+        {"level": 2, "type": "genre", "text": "Adventure / Family / Fantasy — Cozy British-set fantasy adventure opening a magical school year"},
+        {"level": 3, "type": "creative", "text": "Directed by Chris Columbus"},
+        {"level": 4, "type": "hook", "text": "On his eleventh birthday, an overlooked orphan living under the stairs learns he belongs in a hidden castle academy concealing a guarded treasure."}
+      ]
+    },
+    {
+      "id": "groundhog-day-1993",
+      "title": "Groundhog Day",
+      "year": 1993,
+      "language": "en",
+      "difficulty": "easy",
+      "genres": ["Comedy", "Drama", "Fantasy"],
+      "director": "Harold Ramis",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Mid-1990s release"},
+        {"level": 2, "type": "genre", "text": "Comedy / Drama / Fantasy — Wry romantic fantasy comedy trapped inside a single repeating morning"},
+        {"level": 3, "type": "creative", "text": "Directed by Harold Ramis"},
+        {"level": 4, "type": "hook", "text": "An arrogant television weatherman stranded in a snowy small town wakes up to relive the exact same winter festival date over and over."}
+      ]
+    },
+    {
+      "id": "the-truman-show-1998",
+      "title": "The Truman Show",
+      "year": 1998,
+      "language": "en",
+      "difficulty": "easy",
+      "genres": ["Comedy", "Drama"],
+      "director": "Peter Weir",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Late 1990s release"},
+        {"level": 2, "type": "genre", "text": "Comedy / Drama — Bittersweet media satire predicting nonstop reality television"},
+        {"level": 3, "type": "creative", "text": "Directed by Peter Weir"},
+        {"level": 4, "type": "hook", "text": "A cheerful insurance salesman in an idyllic coastal town gradually notices strange staging errors hinting his entire life is being broadcast worldwide."}
+      ]
+    },
+    {
+      "id": "good-will-hunting-1997",
+      "title": "Good Will Hunting",
+      "year": 1997,
+      "language": "en",
+      "difficulty": "easy",
+      "genres": ["Drama", "Romance"],
+      "director": "Gus Van Sant",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Late 1990s release"},
+        {"level": 2, "type": "genre", "text": "Drama / Romance — Heartfelt character drama about untapped talent and fear of intimacy"},
+        {"level": 3, "type": "creative", "text": "Directed by Gus Van Sant"},
+        {"level": 4, "type": "hook", "text": "A quick-tempered Boston janitor who effortlessly solves graduate-level math problems on chalkboards must attend sessions with a perceptive therapist."}
+      ]
+    },
+    {
+      "id": "eternal-sunshine-of-the-spotless-mind-2004",
+      "title": "Eternal Sunshine of the Spotless Mind",
+      "year": 2004,
+      "language": "en",
+      "difficulty": "hard",
+      "genres": ["Drama", "Romance", "Sci-Fi"],
+      "director": "Michel Gondry",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Mid-2000s release"},
+        {"level": 2, "type": "genre", "text": "Drama / Romance / Sci-Fi — Melancholic science-fiction romance navigating fractured memories"},
+        {"level": 3, "type": "creative", "text": "Directed by Michel Gondry"},
+        {"level": 4, "type": "hook", "text": "After a painful breakup, a quiet man discovers his ex erased him from memory and undergoes the same procedure, only to fight to keep their best moments."}
+      ]
+    },
+    {
+      "id": "apollo-13-1995",
+      "title": "Apollo 13",
+      "year": 1995,
+      "language": "en",
+      "difficulty": "medium",
+      "genres": ["Adventure", "Drama", "History"],
+      "director": "Ron Howard",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Mid-1990s release"},
+        {"level": 2, "type": "genre", "text": "Adventure / Drama / History — Nail-biting true-story procedural drama celebrating teamwork"},
+        {"level": 3, "type": "creative", "text": "Directed by Ron Howard"},
+        {"level": 4, "type": "hook", "text": "Following an onboard oxygen explosion halfway to the Moon, three astronauts and ground engineers improvise survival fixes with shrinking power and air."}
+      ]
+    },
+    {
+      "id": "oceans-eleven-2001",
+      "title": "Ocean's Eleven",
+      "year": 2001,
+      "language": "en",
+      "difficulty": "easy",
+      "genres": ["Crime", "Thriller"],
+      "director": "Steven Soderbergh",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Early 2000s release"},
+        {"level": 2, "type": "genre", "text": "Crime / Thriller — Breezy glossy heist caper run with clockwork cool"},
+        {"level": 3, "type": "creative", "text": "Directed by Steven Soderbergh"},
+        {"level": 4, "type": "hook", "text": "Fresh out of prison, a suave mastermind recruits ten eccentric specialists to empty three connected Las Vegas casino vaults during one championship bout."}
+      ]
+    },
+    {
+      "id": "the-usual-suspects-1995",
+      "title": "The Usual Suspects",
+      "year": 1995,
+      "language": "en",
+      "difficulty": "medium",
+      "genres": ["Crime", "Drama", "Mystery"],
+      "director": "Bryan Singer",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Mid-1990s release"},
+        {"level": 2, "type": "genre", "text": "Crime / Drama / Mystery — Sly twist-driven crime mystery pieced together in interrogation"},
+        {"level": 3, "type": "creative", "text": "Directed by Bryan Singer"},
+        {"level": 4, "type": "hook", "text": "A lone surviving con artist spins an elaborate tale for a federal agent about how five career criminals were forced to pull a deadly dockside job."}
+      ]
+    },
+    {
+      "id": "top-gun-1986",
+      "title": "Top Gun",
+      "year": 1986,
+      "language": "en",
+      "difficulty": "easy",
+      "genres": ["Action", "Drama"],
+      "director": "Tony Scott",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Mid-1980s release"},
+        {"level": 2, "type": "genre", "text": "Action / Drama — Sleek high-altitude action drama celebrating bravado and grief"},
+        {"level": 3, "type": "creative", "text": "Directed by Tony Scott"},
+        {"level": 4, "type": "hook", "text": "A reckless young naval aviator clashes with strict instructors and a sharp rival while chasing the elite trophy at a coastal fighter school."}
+      ]
+    },
+    {
+      "id": "home-alone-1990",
+      "title": "Home Alone",
+      "year": 1990,
+      "language": "en",
+      "difficulty": "easy",
+      "genres": ["Comedy", "Family"],
+      "director": "Chris Columbus",
+      "clues": [
+        {"level": 1, "type": "era", "text": "Early 1990s release"},
+        {"level": 2, "type": "genre", "text": "Comedy / Family — Slapstick holiday family comedy pairing mischief with warmth"},
+        {"level": 3, "type": "creative", "text": "Directed by Chris Columbus"},
+        {"level": 4, "type": "hook", "text": "Accidentally left behind when his huge family flies to Paris, a resourceful eight-year-old defends his suburban house against two bumbling burglars."}
+      ]
+    }
   ]
 }
