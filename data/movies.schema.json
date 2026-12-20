@@ -57,7 +57,10 @@
               "additionalProperties": false,
               "properties": {
                 "level": { "type": "integer", "minimum": 1 },
-                "type": { "type": "string", "minLength": 1 },
+                "type": {
+                  "type": "string",
+                  "enum": ["era", "genre", "creative", "hook"]
+                },
                 "text": { "type": "string", "minLength": 1 }
               }
             }

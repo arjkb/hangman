@@ -73,7 +73,7 @@ func TestLoadJSONBytesWithFutureMetadata(t *testing.T) {
 				"director": "Jane Director",
 				"cast": ["Actor One"],
 				"tagline": "A sample tagline.",
-				"clues": [{ "level": 1, "type": "theme", "text": "A sample clue." }],
+				"clues": [{ "level": 1, "type": "era", "text": "A sample clue." }],
 				"education": {
 					"synopsis": "A short dummy synopsis.",
 					"funFacts": ["A sample fun fact."],
@@ -136,7 +136,27 @@ func TestLoadJSONBytesValidationErrors(t *testing.T) {
 		},
 		{
 			name: "invalid clue level",
-			json: `{"schemaVersion": 1, "movies": [{"id":"bad-clue","title":"One","clues":[{"level":0,"type":"hint","text":"x"}]}]}`,
+			json: `{"schemaVersion": 1, "movies": [{"id":"bad-clue","title":"One","clues":[{"level":0,"type":"era","text":"x"}]}]}`,
+		},
+		{
+			name: "duplicate clue level",
+			json: `{"schemaVersion": 1, "movies": [{"id":"dup-level","title":"One","clues":[{"level":1,"type":"era","text":"x"},{"level":1,"type":"genre","text":"y"}]}]}`,
+		},
+		{
+			name: "invalid clue type",
+			json: `{"schemaVersion": 1, "movies": [{"id":"bad-type","title":"One","clues":[{"level":1,"type":"theme","text":"x"}]}]}`,
+		},
+		{
+			name: "unknown top-level field",
+			json: `{"schemaVersion": 1, "extra": true, "movies": [{"id":"a","title":"A"}]}`,
+		},
+		{
+			name: "unknown movie field",
+			json: `{"schemaVersion": 1, "movies": [{"id":"a","title":"A","titel":"typo"}]}`,
+		},
+		{
+			name: "unknown clue field",
+			json: `{"schemaVersion": 1, "movies": [{"id":"a","title":"A","clues":[{"level":1,"type":"era","text":"x","extra":"y"}]}]}`,
 		},
 	}
 

@@ -1,6 +1,7 @@
 package movie
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -18,6 +19,13 @@ var (
 		"easy":   true,
 		"medium": true,
 		"hard":   true,
+	}
+
+	validClueTypes = map[string]bool{
+		"era":      true,
+		"genre":    true,
+		"creative": true,
+		"hook":     true,
 	}
 
 	ErrEmptyCatalog      = errors.New("movie catalog is empty")
@@ -42,7 +50,9 @@ func LoadJSONFile(path string) (*JSONStore, error) {
 // LoadJSONBytes parses and validates a JSON movie catalog payload.
 func LoadJSONBytes(raw []byte) (*JSONStore, error) {
 	var catalog Catalog
-	if err := json.Unmarshal(raw, &catalog); err != nil {
+	dec := json.NewDecoder(bytes.NewReader(raw))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&catalog); err != nil {
 		return nil, fmt.Errorf("parse movie catalog json: %w", err)
 	}
 	if catalog.SchemaVersion != SupportedSchemaVersion {
@@ -77,12 +87,21 @@ func LoadJSONBytes(raw []byte) (*JSONStore, error) {
 		if m.Year != 0 && (m.Year < 1888 || m.Year > 2100) {
 			return nil, fmt.Errorf("movie %q: invalid year %d", m.ID, m.Year)
 		}
+		seenLevels := make(map[int]bool, len(m.Clues))
 		for ci, c := range m.Clues {
 			if c.Level < 1 {
 				return nil, fmt.Errorf("movie %q clue[%d]: level must be >= 1", m.ID, ci)
 			}
-			if strings.TrimSpace(c.Type) == "" || strings.TrimSpace(c.Text) == "" {
-				return nil, fmt.Errorf("movie %q clue[%d]: type and text are required", m.ID, ci)
+			if seenLevels[c.Level] {
+				return nil, fmt.Errorf("movie %q clue[%d]: duplicate level %d", m.ID, ci, c.Level)
+			}
+			seenLevels[c.Level] = true
+			clueType := strings.TrimSpace(c.Type)
+			if !validClueTypes[clueType] {
+				return nil, fmt.Errorf("movie %q clue[%d]: invalid type %q", m.ID, ci, c.Type)
+			}
+			if strings.TrimSpace(c.Text) == "" {
+				return nil, fmt.Errorf("movie %q clue[%d]: text is required", m.ID, ci)
 			}
 		}
 
