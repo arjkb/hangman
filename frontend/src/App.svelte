@@ -264,10 +264,12 @@
               onclick={() => handleSetCut(opt.id)}
             >
               {opt.label}
-              <span id={`cut-tip-${opt.id}`} class="sr-only">{opt.tip}</span>
             </button>
           {/each}
         </div>
+        {#each CUT_OPTIONS as opt}
+          <span id={`cut-tip-${opt.id}`} class="sr-only">{opt.tip}</span>
+        {/each}
       </div>
 
       <div class="strip-right">
