@@ -159,23 +159,52 @@ func (e *Engine) ReturnToMenu() View {
 		}
 	}
 	e.status = StatusIdle
-	e.current = movie.Movie{}
-	e.roundClues = nil
-	e.revealedClueCount = 0
-	e.targetChars = make(map[rune]bool)
-	e.preRevealed = make(map[rune]bool)
-	e.guessed = make(map[rune]bool)
-	e.wrongCount = 0
-	e.roundWrongCount = 0
-	e.lastResult = GuessNone
-	e.lastGuess = ""
+	e.clearRoundState()
 	e.survivalRun = 0
 	e.survivalBonusEarned = false
 	e.deckComplete = false
-	e.deckReshuffled = false
 	e.roundMode = e.nextMode
 	e.roundCut = e.nextCut
 	return e.View()
+}
+
+type startTransition int
+
+const (
+	transitionModeSwitch startTransition = iota
+	transitionDeckFinished
+	transitionStandardReshuffle
+	transitionStandardSkip
+	transitionStandardNext
+	transitionContinueSurvival
+	transitionFreshSurvivalRun
+)
+
+func (e *Engine) classifyStartTransition(allowContinue bool) startTransition {
+	prevMode := e.lastPlayedMode
+	prevStatus := e.status
+	if prevMode != "" && prevMode != e.nextMode {
+		return transitionModeSwitch
+	}
+
+	deckExhausted := len(e.deck) > 0 && e.deckPos >= len(e.deck)
+	if e.nextMode == ModeStandard {
+		if deckExhausted {
+			if (prevStatus == StatusPlaying && prevMode == ModeStandard) || e.deckFinishedPending {
+				return transitionDeckFinished
+			}
+			return transitionStandardReshuffle
+		}
+		if prevStatus == StatusPlaying && prevMode == ModeStandard {
+			return transitionStandardSkip
+		}
+		return transitionStandardNext
+	}
+
+	if allowContinue && prevMode == ModeSurvival && prevStatus == StatusWon {
+		return transitionContinueSurvival
+	}
+	return transitionFreshSurvivalRun
 }
 
 // StartNewGame selects the next unseen movie (reshuffling when the deck ends),
@@ -197,64 +226,89 @@ func (e *Engine) startMovie(allowContinue bool) (View, error) {
 
 	prevMode := e.lastPlayedMode
 	prevStatus := e.status
-	switchingMode := prevMode != "" && prevMode != e.nextMode
-
-	if !switchingMode && e.nextMode == ModeStandard && len(e.deck) > 0 && e.deckPos >= len(e.deck) {
-		skippingFinal := prevStatus == StatusPlaying && prevMode == ModeStandard
-		if skippingFinal || e.deckFinishedPending {
-			if skippingFinal {
-				e.skipped++
-				e.streak = 0
-			}
-			e.status = StatusIdle
-			e.current = movie.Movie{}
-			e.roundClues = nil
-			e.revealedClueCount = 0
-			e.targetChars = make(map[rune]bool)
-			e.preRevealed = make(map[rune]bool)
-			e.guessed = make(map[rune]bool)
-			e.wrongCount = 0
-			e.roundWrongCount = 0
-			e.lastResult = GuessNone
-			e.lastGuess = ""
-			e.deckReshuffled = false
-			e.deckFinishedPending = false
-			e.deckComplete = true
-			return e.View(), nil
-		}
-	}
-
-	continuingSurvival := allowContinue &&
-		!switchingMode &&
-		e.nextMode == ModeSurvival &&
-		prevMode == ModeSurvival &&
-		prevStatus == StatusWon
-
+	transition := e.classifyStartTransition(allowContinue)
 	reshuffled := false
-	if switchingMode || e.deckPos >= len(e.deck) {
-		hasAvoid := e.deckPos > 0 && e.deckPos <= len(e.deck)
-		avoidIdx := 0
-		if hasAvoid {
-			avoidIdx = e.deck[e.deckPos-1]
+
+	switch transition {
+	case transitionDeckFinished:
+		if prevStatus == StatusPlaying && prevMode == ModeStandard {
+			e.skipped++
+			e.streak = 0
 		}
-		e.shuffleDeck(avoidIdx, hasAvoid)
+		e.clearRoundState()
+		e.status = StatusIdle
+		e.deckFinishedPending = false
+		e.deckComplete = true
+		return e.View(), nil
+
+	case transitionModeSwitch, transitionStandardReshuffle:
+		e.reshuffleDeck()
 		reshuffled = true
-	}
-
-	m := e.movies[e.deck[e.deckPos]]
-	e.deckPos++
-
-	if switchingMode {
 		e.resetSessionStats()
 		e.wrongCount = 0
 		e.survivalRun = 0
-		e.survivalBonusEarned = false
-	} else if reshuffled && e.nextMode == ModeStandard {
-		e.resetSessionStats()
-	} else if prevStatus == StatusPlaying && prevMode == ModeStandard {
+
+	case transitionStandardSkip:
 		e.skipped++
 		e.streak = 0
+		e.wrongCount = 0
+		e.survivalRun = 0
+
+	case transitionStandardNext:
+		e.wrongCount = 0
+		e.survivalRun = 0
+
+	case transitionContinueSurvival:
+		if e.deckPos >= len(e.deck) {
+			e.reshuffleDeck()
+			reshuffled = true
+		}
+		if e.survivalBonusEarned && e.wrongCount > 0 {
+			e.wrongCount--
+		}
+
+	case transitionFreshSurvivalRun:
+		if e.deckPos >= len(e.deck) {
+			e.reshuffleDeck()
+			reshuffled = true
+		}
+		e.wrongCount = 0
+		e.survivalRun = 0
+		if prevMode == ModeSurvival && (prevStatus == StatusLost || prevStatus == StatusIdle || !allowContinue) {
+			e.resetSessionStats()
+		}
 	}
+
+	e.dealNextMovie(transition == transitionContinueSurvival && reshuffled)
+	return e.View(), nil
+}
+
+func (e *Engine) clearRoundState() {
+	e.current = movie.Movie{}
+	e.roundClues = nil
+	e.revealedClueCount = 0
+	e.targetChars = make(map[rune]bool)
+	e.preRevealed = make(map[rune]bool)
+	e.guessed = make(map[rune]bool)
+	e.wrongCount = 0
+	e.roundWrongCount = 0
+	e.lastResult = GuessNone
+	e.lastGuess = ""
+	e.deckReshuffled = false
+}
+
+func (e *Engine) reshuffleDeck() {
+	hasAvoid := e.deckPos > 0 && e.deckPos <= len(e.deck)
+	avoidIdx := 0
+	if hasAvoid {
+		avoidIdx = e.deck[e.deckPos-1]
+	}
+	e.shuffleDeck(avoidIdx, hasAvoid)
+}
+
+func (e *Engine) dealNextMovie(deckReshuffled bool) {
+	m := e.movies[e.deck[e.deckPos]]
+	e.deckPos++
 
 	e.roundCut = e.nextCut
 	e.roundMode = e.nextMode
@@ -272,22 +326,8 @@ func (e *Engine) startMovie(allowContinue bool) (View, error) {
 	e.roundNumber++
 	e.deckComplete = false
 	e.deckFinishedPending = false
-	e.deckReshuffled = e.roundMode == ModeSurvival && continuingSurvival && reshuffled
-
-	if e.roundMode == ModeSurvival && continuingSurvival {
-		if e.survivalBonusEarned && e.wrongCount > 0 {
-			e.wrongCount--
-		}
-	} else {
-		e.wrongCount = 0
-		e.survivalRun = 0
-		if !switchingMode && e.roundMode == ModeSurvival && prevMode == ModeSurvival && (prevStatus == StatusLost || prevStatus == StatusIdle || !allowContinue) {
-			e.resetSessionStats()
-		}
-	}
+	e.deckReshuffled = deckReshuffled
 	e.survivalBonusEarned = false
-
-	return e.View(), nil
 }
 
 func (e *Engine) shuffleDeck(avoidIdx int, hasAvoid bool) {

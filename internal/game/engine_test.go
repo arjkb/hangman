@@ -1386,3 +1386,294 @@ func TestStandardSkipFinalCardCompletesDeck(t *testing.T) {
 		}
 	})
 }
+
+func TestStartMovieTransitions(t *testing.T) {
+	catalog := []movie.Movie{
+		{ID: "sample-one", Title: "Ab"},
+		{ID: "sample-two", Title: "Cd"},
+	}
+
+	cases := []struct {
+		name            string
+		prevMode        GameMode
+		nextMode        GameMode
+		prevStatus      Status
+		allowContinue   bool
+		deckExhausted   bool
+		pendingFinish   bool
+		bonusEarned     bool
+		wrongBefore     int
+		winsBefore      int
+		streakBefore    int
+		skippedBefore   int
+		wantTransition  startTransition
+		wantStatus      Status
+		wantDeckComp    bool
+		wantReshuffled  bool
+		wantWins        int
+		wantSkipped     int
+		wantStreak      int
+		wantWrong       int
+		wantSurvivalRun int
+	}{
+		{
+			name:           "initial standard start",
+			prevMode:       "",
+			nextMode:       ModeStandard,
+			prevStatus:     StatusIdle,
+			allowContinue:  true,
+			wantTransition: transitionStandardNext,
+			wantStatus:     StatusPlaying,
+		},
+		{
+			name:           "initial survival start",
+			prevMode:       "",
+			nextMode:       ModeSurvival,
+			prevStatus:     StatusIdle,
+			allowContinue:  true,
+			wantTransition: transitionFreshSurvivalRun,
+			wantStatus:     StatusPlaying,
+		},
+		{
+			name:           "mode switch standard to survival resets stats",
+			prevMode:       ModeStandard,
+			nextMode:       ModeSurvival,
+			prevStatus:     StatusIdle,
+			allowContinue:  true,
+			winsBefore:     1,
+			streakBefore:   1,
+			skippedBefore:  1,
+			wantTransition: transitionModeSwitch,
+			wantStatus:     StatusPlaying,
+			wantWins:       0,
+			wantSkipped:    0,
+			wantStreak:     0,
+		},
+		{
+			name:           "mode switch survival to standard resets stats",
+			prevMode:       ModeSurvival,
+			nextMode:       ModeStandard,
+			prevStatus:     StatusIdle,
+			allowContinue:  true,
+			winsBefore:     2,
+			wrongBefore:    3,
+			wantTransition: transitionModeSwitch,
+			wantStatus:     StatusPlaying,
+			wantWins:       0,
+			wantWrong:      0,
+		},
+		{
+			name:           "standard next after win preserves stats",
+			prevMode:       ModeStandard,
+			nextMode:       ModeStandard,
+			prevStatus:     StatusWon,
+			allowContinue:  true,
+			winsBefore:     1,
+			streakBefore:   1,
+			wantTransition: transitionStandardNext,
+			wantStatus:     StatusPlaying,
+			wantWins:       1,
+			wantStreak:     1,
+		},
+		{
+			name:           "standard skip mid-deck increments skipped and breaks streak",
+			prevMode:       ModeStandard,
+			nextMode:       ModeStandard,
+			prevStatus:     StatusPlaying,
+			allowContinue:  false,
+			winsBefore:     1,
+			streakBefore:   1,
+			wantTransition: transitionStandardSkip,
+			wantStatus:     StatusPlaying,
+			wantWins:       1,
+			wantSkipped:    1,
+			wantStreak:     0,
+		},
+		{
+			name:           "standard skip final card completes deck",
+			prevMode:       ModeStandard,
+			nextMode:       ModeStandard,
+			prevStatus:     StatusPlaying,
+			allowContinue:  false,
+			deckExhausted:  true,
+			winsBefore:     1,
+			streakBefore:   1,
+			wantTransition: transitionDeckFinished,
+			wantStatus:     StatusIdle,
+			wantDeckComp:   true,
+			wantWins:       1,
+			wantSkipped:    1,
+			wantStreak:     0,
+		},
+		{
+			name:           "standard resume after menu exit on final card completes deck",
+			prevMode:       ModeStandard,
+			nextMode:       ModeStandard,
+			prevStatus:     StatusIdle,
+			allowContinue:  true,
+			deckExhausted:  true,
+			pendingFinish:  true,
+			winsBefore:     1,
+			skippedBefore:  1,
+			wantTransition: transitionDeckFinished,
+			wantStatus:     StatusIdle,
+			wantDeckComp:   true,
+			wantWins:       1,
+			wantSkipped:    1,
+		},
+		{
+			name:           "standard reshuffle after finished deck resets stats",
+			prevMode:       ModeStandard,
+			nextMode:       ModeStandard,
+			prevStatus:     StatusWon,
+			allowContinue:  false,
+			deckExhausted:  true,
+			winsBefore:     2,
+			streakBefore:   2,
+			wantTransition: transitionStandardReshuffle,
+			wantStatus:     StatusPlaying,
+			wantWins:       0,
+			wantStreak:     0,
+		},
+		{
+			name:            "survival continue after win carries guesses and applies bonus",
+			prevMode:        ModeSurvival,
+			nextMode:        ModeSurvival,
+			prevStatus:      StatusWon,
+			allowContinue:   true,
+			bonusEarned:     true,
+			wrongBefore:     3,
+			winsBefore:      1,
+			streakBefore:    1,
+			wantTransition:  transitionContinueSurvival,
+			wantStatus:      StatusPlaying,
+			wantWins:        1,
+			wantStreak:      1,
+			wantWrong:       2,
+			wantSurvivalRun: 1,
+		},
+		{
+			name:            "survival continue across exhausted deck sets reshuffled",
+			prevMode:        ModeSurvival,
+			nextMode:        ModeSurvival,
+			prevStatus:      StatusWon,
+			allowContinue:   true,
+			deckExhausted:   true,
+			wrongBefore:     1,
+			winsBefore:      2,
+			streakBefore:    2,
+			wantTransition:  transitionContinueSurvival,
+			wantStatus:      StatusPlaying,
+			wantReshuffled:  true,
+			wantWins:        2,
+			wantStreak:      2,
+			wantWrong:       1,
+			wantSurvivalRun: 2,
+		},
+		{
+			name:           "survival won with allowContinue false starts fresh run",
+			prevMode:       ModeSurvival,
+			nextMode:       ModeSurvival,
+			prevStatus:     StatusWon,
+			allowContinue:  false,
+			wrongBefore:    4,
+			winsBefore:     2,
+			streakBefore:   2,
+			wantTransition: transitionFreshSurvivalRun,
+			wantStatus:     StatusPlaying,
+			wantWins:       0,
+			wantStreak:     0,
+			wantWrong:      0,
+		},
+		{
+			name:           "survival lost starts fresh run and resets stats",
+			prevMode:       ModeSurvival,
+			nextMode:       ModeSurvival,
+			prevStatus:     StatusLost,
+			allowContinue:  true,
+			wrongBefore:    6,
+			winsBefore:     1,
+			wantTransition: transitionFreshSurvivalRun,
+			wantStatus:     StatusPlaying,
+			wantWins:       0,
+			wantWrong:      0,
+		},
+		{
+			name:           "survival idle starts fresh run and resets stats",
+			prevMode:       ModeSurvival,
+			nextMode:       ModeSurvival,
+			prevStatus:     StatusIdle,
+			allowContinue:  true,
+			winsBefore:     1,
+			wantTransition: transitionFreshSurvivalRun,
+			wantStatus:     StatusPlaying,
+			wantWins:       0,
+			wantWrong:      0,
+		},
+		{
+			name:           "survival playing with allowContinue true keeps session stats and resets run",
+			prevMode:       ModeSurvival,
+			nextMode:       ModeSurvival,
+			prevStatus:     StatusPlaying,
+			allowContinue:  true,
+			wrongBefore:    2,
+			winsBefore:     1,
+			streakBefore:   1,
+			wantTransition: transitionFreshSurvivalRun,
+			wantStatus:     StatusPlaying,
+			wantWins:       1,
+			wantStreak:     1,
+			wantWrong:      0,
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			eng := newTestEngine(t, catalog, Config{
+				MaxWrong:       6,
+				RevealFraction: 0,
+				DifficultyCut:  CutDirectors,
+				GameMode:       tc.nextMode,
+			})
+			eng.lastPlayedMode = tc.prevMode
+			eng.roundMode = tc.prevMode
+			eng.nextMode = tc.nextMode
+			eng.status = tc.prevStatus
+			eng.deckPos = 1
+			if tc.deckExhausted {
+				eng.deckPos = len(eng.deck)
+			}
+			eng.deckFinishedPending = tc.pendingFinish
+			eng.survivalBonusEarned = tc.bonusEarned
+			eng.wrongCount = tc.wrongBefore
+			eng.wins = tc.winsBefore
+			eng.streak = tc.streakBefore
+			eng.skipped = tc.skippedBefore
+			if tc.prevMode == ModeSurvival && tc.prevStatus == StatusWon {
+				eng.survivalRun = tc.winsBefore
+			}
+
+			gotTransition := eng.classifyStartTransition(tc.allowContinue)
+			if gotTransition != tc.wantTransition {
+				t.Fatalf("classifyStartTransition(%v) = %v, want %v", tc.allowContinue, gotTransition, tc.wantTransition)
+			}
+
+			v, err := eng.startMovie(tc.allowContinue)
+			if err != nil {
+				t.Fatalf("startMovie failed: %v", err)
+			}
+			if v.Status != tc.wantStatus ||
+				v.DeckComplete != tc.wantDeckComp ||
+				v.DeckReshuffled != tc.wantReshuffled ||
+				v.Wins != tc.wantWins ||
+				v.Skipped != tc.wantSkipped ||
+				v.Streak != tc.wantStreak ||
+				v.WrongCount != tc.wantWrong ||
+				v.SurvivalRun != tc.wantSurvivalRun {
+				t.Fatalf("unexpected view: status=%s complete=%v reshuffled=%v wins=%d skipped=%d streak=%d wrong=%d run=%d (want status=%s complete=%v reshuffled=%v wins=%d skipped=%d streak=%d wrong=%d run=%d)",
+					v.Status, v.DeckComplete, v.DeckReshuffled, v.Wins, v.Skipped, v.Streak, v.WrongCount, v.SurvivalRun,
+					tc.wantStatus, tc.wantDeckComp, tc.wantReshuffled, tc.wantWins, tc.wantSkipped, tc.wantStreak, tc.wantWrong, tc.wantSurvivalRun)
+			}
+		})
+	}
+}
