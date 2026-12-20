@@ -24,9 +24,8 @@ var (
 
 // Engine manages pure Hangman game state without any UI or Wails dependencies.
 type Engine struct {
-	repo movie.Repository
-	cfg  Config
-	rng  *rand.Rand
+	cfg Config
+	rng *rand.Rand
 
 	movies         []movie.Movie
 	deck           []int
@@ -43,8 +42,8 @@ type Engine struct {
 	roundClues        []movie.Clue
 	revealedClueCount int
 	targetChars       map[rune]bool
-	preRevealed map[rune]bool
-	guessed     map[rune]bool
+	preRevealed       map[rune]bool
+	guessed           map[rune]bool
 
 	status          Status
 	wrongCount      int
@@ -106,7 +105,6 @@ func NewEngine(repo movie.Repository, cfg Config) (*Engine, error) {
 	})
 
 	return &Engine{
-		repo:        repo,
 		cfg:         cfg,
 		rng:         rng,
 		movies:      movies,

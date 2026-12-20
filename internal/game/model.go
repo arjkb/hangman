@@ -88,22 +88,22 @@ func DefaultConfig() Config {
 
 // View is the frontend-safe snapshot of the current game state.
 type View struct {
-	Status             Status      `json:"status"`
-	DisplayTitle       []Tile      `json:"displayTitle"`
-	GuessedLetters     []string    `json:"guessedLetters"`
-	PreRevealedLetters []string    `json:"preRevealedLetters"`
-	CorrectLetters     []string    `json:"correctLetters"`
-	WrongLetters       []string    `json:"wrongLetters"`
-	WrongCount         int         `json:"wrongCount"`
-	MaxWrong           int         `json:"maxWrong"`
-	LastGuessResult    GuessResult `json:"lastGuessResult"`
-	LastGuess          string      `json:"lastGuess"`
+	Status              Status        `json:"status"`
+	DisplayTitle        []Tile        `json:"displayTitle"`
+	GuessedLetters      []string      `json:"guessedLetters"`
+	PreRevealedLetters  []string      `json:"preRevealedLetters"`
+	CorrectLetters      []string      `json:"correctLetters"`
+	WrongLetters        []string      `json:"wrongLetters"`
+	WrongCount          int           `json:"wrongCount"`
+	MaxWrong            int           `json:"maxWrong"`
+	LastGuessResult     GuessResult   `json:"lastGuessResult"`
+	LastGuess           string        `json:"lastGuess"`
 	RoundNumber         int           `json:"roundNumber"`
 	Wins                int           `json:"wins"`
 	Losses              int           `json:"losses"`
 	Skipped             int           `json:"skipped"`
 	Streak              int           `json:"streak"`
-	BestStreak         int         `json:"bestStreak"`
+	BestStreak          int           `json:"bestStreak"`
 	CatalogSize         int           `json:"catalogSize"`
 	RemainingInDeck     int           `json:"remainingInDeck"`
 	DeckComplete        bool          `json:"deckComplete"`
