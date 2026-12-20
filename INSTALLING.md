@@ -34,9 +34,11 @@ Go dependencies (and the Wails v3 CLI tool in `tools.mod`) are downloaded automa
 Run the Go unit tests and Svelte/TypeScript type check:
 
 ```sh
-go test ./...
+go test ./internal/...
 fnm exec -- npm --prefix frontend run check
 ```
+
+> Because `main.go` embeds `frontend/dist`, run `fnm exec -- npm --prefix frontend run build` before running `go test ./...` on a fresh clone.
 
 ## 4. Build and Package (macOS)
 

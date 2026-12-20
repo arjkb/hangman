@@ -51,8 +51,8 @@ See [INSTALLING.md](INSTALLING.md) for full setup, build, and installation instr
 # Install frontend dependencies (using fnm-pinned Node)
 fnm exec -- npm --prefix frontend install
 
-# Run Go unit tests
-go test ./...
+# Run Go unit tests (build frontend first to run `go test ./...`)
+go test ./internal/...
 
 # Type-check Svelte + TypeScript
 fnm exec -- npm --prefix frontend run check
