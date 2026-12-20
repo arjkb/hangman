@@ -6,6 +6,7 @@ bin
 .env
 .env.*
 PLAN.md
+AGENTS.md
 frontend/dist
 frontend/node_modules
 build/linux/appimage/build
