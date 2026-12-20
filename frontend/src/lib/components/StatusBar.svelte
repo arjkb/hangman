@@ -6,11 +6,32 @@
     streak: number;
     remainingInDeck: number;
     catalogSize: number;
-    onNewMovie: () => void;
+    gameMode: string;
+    nextGameMode: string;
+    survivalRun: number;
+    bestSurvivalRun: number;
+    onNewAction: () => void;
   }
 
-  let { roundNumber, wins, losses, streak, remainingInDeck, catalogSize, onNewMovie }: Props =
-    $props();
+  let {
+    roundNumber,
+    wins,
+    losses,
+    streak,
+    remainingInDeck,
+    catalogSize,
+    gameMode,
+    nextGameMode,
+    survivalRun,
+    bestSurvivalRun,
+    onNewAction,
+  }: Props = $props();
+
+  const isSurvival = $derived(gameMode === 'survival');
+  const showBestRun = $derived(isSurvival || bestSurvivalRun > 0);
+  const buttonLabel = $derived(
+    nextGameMode === 'survival' && isSurvival ? 'New Run' : 'New Movie'
+  );
 </script>
 
 <header class="topbar">
@@ -19,26 +40,47 @@
     <div>
       <h1>Movie Hangman</h1>
       <p class="subtitle">
-        Round {roundNumber} · {remainingInDeck} of {catalogSize} left in deck
+        {#if isSurvival}
+          Survival · Deck: {remainingInDeck}/{catalogSize}
+        {:else}
+          Round {roundNumber} · Deck: {remainingInDeck}/{catalogSize}
+        {/if}
       </p>
     </div>
   </div>
 
   <div class="stats">
-    <div class="stat">
-      <span class="label">Wins</span>
-      <span class="value hit">{wins}</span>
-    </div>
-    <div class="stat">
-      <span class="label">Losses</span>
-      <span class="value miss">{losses}</span>
-    </div>
-    <div class="stat">
-      <span class="label">Streak</span>
-      <span class="value accent">{streak}</span>
-    </div>
-    <button type="button" class="new-btn" onclick={onNewMovie}>
-      New Movie
+    {#if isSurvival}
+      <div class="stat">
+        <span class="label">Run</span>
+        <span class="value hit">{survivalRun}</span>
+      </div>
+      <div class="stat runs">
+        <span class="label">Best Run</span>
+        <span class="value accent">{bestSurvivalRun}</span>
+      </div>
+    {:else}
+      <div class="stat">
+        <span class="label">Wins</span>
+        <span class="value hit">{wins}</span>
+      </div>
+      <div class="stat">
+        <span class="label">Losses</span>
+        <span class="value miss">{losses}</span>
+      </div>
+      <div class="stat">
+        <span class="label">Streak</span>
+        <span class="value accent">{streak}</span>
+      </div>
+      {#if showBestRun}
+        <div class="stat runs">
+          <span class="label">Best Run</span>
+          <span class="value accent">{bestSurvivalRun}</span>
+        </div>
+      {/if}
+    {/if}
+    <button type="button" class="new-btn" onclick={onNewAction}>
+      {buttonLabel}
     </button>
   </div>
 </header>
@@ -119,6 +161,11 @@
 
   .value.accent {
     color: var(--accent-bright);
+  }
+
+  .stat.runs {
+    border-color: rgba(230, 179, 90, 0.35);
+    background: rgba(230, 179, 90, 0.08);
   }
 
   .new-btn {

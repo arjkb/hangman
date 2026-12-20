@@ -16,6 +16,7 @@ import (
 var (
 	ErrNoMovies             = errors.New("movie repository contains no movies")
 	ErrInvalidDifficultyCut = errors.New("invalid difficulty cut")
+	ErrInvalidGameMode      = errors.New("invalid game mode")
 )
 
 // Engine manages pure Hangman game state without any UI or Wails dependencies.
@@ -28,18 +29,25 @@ type Engine struct {
 	deck    []int
 	deckPos int
 
-	roundCut DifficultyCut
-	nextCut  DifficultyCut
+	roundCut  DifficultyCut
+	nextCut   DifficultyCut
+	roundMode GameMode
+	nextMode  GameMode
 
 	current     movie.Movie
 	targetChars map[rune]bool
 	preRevealed map[rune]bool
 	guessed     map[rune]bool
 
-	status     Status
-	wrongCount int
-	lastResult GuessResult
-	lastGuess  string
+	status          Status
+	wrongCount      int
+	roundWrongCount int
+	lastResult      GuessResult
+	lastGuess       string
+
+	survivalRun         int
+	bestSurvivalRun     int
+	survivalBonusEarned bool
 
 	roundNumber int
 	wins        int
@@ -69,6 +77,11 @@ func NewEngine(repo movie.Repository, cfg Config) (*Engine, error) {
 	} else if !isValidDifficultyCut(cfg.DifficultyCut) {
 		return nil, ErrInvalidDifficultyCut
 	}
+	if cfg.GameMode == "" {
+		cfg.GameMode = defaults.GameMode
+	} else if !isValidGameMode(cfg.GameMode) {
+		return nil, ErrInvalidGameMode
+	}
 
 	rng := cfg.Rand
 	if rng == nil {
@@ -92,6 +105,8 @@ func NewEngine(repo movie.Repository, cfg Config) (*Engine, error) {
 		deck:        deck,
 		roundCut:    cfg.DifficultyCut,
 		nextCut:     cfg.DifficultyCut,
+		roundMode:   cfg.GameMode,
+		nextMode:    cfg.GameMode,
 		status:      StatusIdle,
 		targetChars: make(map[rune]bool),
 		preRevealed: make(map[rune]bool),
@@ -109,9 +124,29 @@ func (e *Engine) SetDifficultyCut(cut DifficultyCut) (View, error) {
 	return e.View(), nil
 }
 
+// SetGameMode queues the game mode (Standard or endless Survival) for the
+// next movie without interrupting or forfeiting the active round.
+func (e *Engine) SetGameMode(mode GameMode) (View, error) {
+	if !isValidGameMode(mode) {
+		return View{}, ErrInvalidGameMode
+	}
+	e.nextMode = mode
+	return e.View(), nil
+}
+
 // StartNewGame selects the next unseen movie (reshuffling when the deck ends),
-// pre-reveals a random subset of unique guessable characters, and resets round state.
+// applies any queued cut/mode, and continues an active Survival run after a win.
 func (e *Engine) StartNewGame() (View, error) {
+	return e.startMovie(true)
+}
+
+// StartNewRun always starts a fresh movie with a full wrong-guess budget and
+// resets any active Survival run counter (even when called from a win screen).
+func (e *Engine) StartNewRun() (View, error) {
+	return e.startMovie(false)
+}
+
+func (e *Engine) startMovie(allowContinue bool) (View, error) {
 	if len(e.movies) == 0 {
 		return View{}, ErrNoMovies
 	}
@@ -132,16 +167,41 @@ func (e *Engine) StartNewGame() (View, error) {
 	m := e.movies[e.deck[e.deckPos]]
 	e.deckPos++
 
+	prevMode := e.roundMode
+	prevStatus := e.status
+
+	continuingSurvival := allowContinue &&
+		e.nextMode == ModeSurvival &&
+		prevMode == ModeSurvival &&
+		prevStatus == StatusWon
+
 	e.roundCut = e.nextCut
+	e.roundMode = e.nextMode
 	e.current = m
 	e.targetChars = extractGuessableRunes(m.Title)
 	e.preRevealed = e.pickPreRevealed(e.targetChars, e.roundCut)
 	e.guessed = make(map[rune]bool)
 	e.status = StatusPlaying
-	e.wrongCount = 0
+	e.roundWrongCount = 0
 	e.lastResult = GuessNone
 	e.lastGuess = ""
 	e.roundNumber++
+
+	if e.roundMode == ModeSurvival && continuingSurvival {
+		if e.survivalBonusEarned && e.wrongCount > 0 {
+			e.wrongCount--
+		}
+	} else {
+		e.wrongCount = 0
+		e.survivalRun = 0
+		if e.roundMode == ModeSurvival && prevMode == ModeSurvival && (prevStatus == StatusLost || !allowContinue) {
+			e.wins = 0
+			e.losses = 0
+			e.streak = 0
+			e.bestStreak = 0
+		}
+	}
+	e.survivalBonusEarned = false
 
 	return e.View(), nil
 }
@@ -183,16 +243,27 @@ func (e *Engine) Guess(raw string) View {
 			if e.streak > e.bestStreak {
 				e.bestStreak = e.streak
 			}
+			if e.roundMode == ModeSurvival {
+				e.survivalRun++
+				if e.survivalRun > e.bestSurvivalRun {
+					e.bestSurvivalRun = e.survivalRun
+				}
+				e.survivalBonusEarned = e.roundWrongCount == 0 && e.wrongCount > 0
+			}
 		}
 		return e.View()
 	}
 
 	e.lastResult = GuessMiss
 	e.wrongCount++
+	e.roundWrongCount++
 	if e.wrongCount >= e.cfg.MaxWrong {
 		e.status = StatusLost
 		e.losses++
 		e.streak = 0
+		if e.roundMode == ModeSurvival {
+			e.survivalBonusEarned = false
+		}
 	}
 	return e.View()
 }
@@ -239,10 +310,16 @@ func (e *Engine) View() View {
 		Losses:             e.losses,
 		Streak:             e.streak,
 		BestStreak:         e.bestStreak,
-		CatalogSize:        len(e.movies),
-		RemainingInDeck:    len(e.deck) - e.deckPos,
-		DifficultyCut:      e.roundCut,
-		NextDifficultyCut:  e.nextCut,
+		CatalogSize:         len(e.movies),
+		RemainingInDeck:     len(e.deck) - e.deckPos,
+		DifficultyCut:       e.roundCut,
+		NextDifficultyCut:   e.nextCut,
+		GameMode:            e.roundMode,
+		NextGameMode:        e.nextMode,
+		RoundWrongCount:     e.roundWrongCount,
+		SurvivalRun:         e.survivalRun,
+		BestSurvivalRun:     e.bestSurvivalRun,
+		SurvivalBonusEarned: e.survivalBonusEarned,
 	}
 
 	if e.status == StatusWon || e.status == StatusLost {
@@ -387,6 +464,15 @@ func isGuessableRune(u rune) bool {
 func isValidDifficultyCut(cut DifficultyCut) bool {
 	switch cut {
 	case CutMatinee, CutDirectors, CutBlind:
+		return true
+	default:
+		return false
+	}
+}
+
+func isValidGameMode(mode GameMode) bool {
+	switch mode {
+	case ModeStandard, ModeSurvival:
 		return true
 	default:
 		return false

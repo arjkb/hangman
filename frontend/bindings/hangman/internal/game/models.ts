@@ -16,6 +16,19 @@ export enum DifficultyCut {
 };
 
 /**
+ * GameMode controls whether attempts reset each movie or carry across an endless run.
+ */
+export enum GameMode {
+    /**
+     * The Go zero value for the underlying type of the enum.
+     */
+    $zero = "",
+
+    ModeStandard = "standard",
+    ModeSurvival = "survival",
+};
+
+/**
  * GuessResult describes the outcome of the latest guess attempt.
  */
 export enum GuessResult {
@@ -96,6 +109,12 @@ export interface View {
     "remainingInDeck": number;
     "difficultyCut": DifficultyCut;
     "nextDifficultyCut": DifficultyCut;
+    "gameMode": GameMode;
+    "nextGameMode": GameMode;
+    "roundWrongCount": number;
+    "survivalRun": number;
+    "bestSurvivalRun": number;
+    "survivalBonusEarned": boolean;
     "answer"?: string;
     "year"?: number;
 }

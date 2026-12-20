@@ -5,35 +5,87 @@
     year?: number;
     streak: number;
     bestStreak: number;
+    gameMode: string;
+    nextGameMode: string;
+    wrongCount: number;
+    maxWrong: number;
+    survivalRun: number;
+    bestSurvivalRun: number;
+    survivalBonusEarned: boolean;
     onNext: () => void;
   }
 
-  let { status, answer, year, streak, bestStreak, onNext }: Props = $props();
+  let {
+    status,
+    answer,
+    year,
+    streak,
+    bestStreak,
+    gameMode,
+    nextGameMode,
+    wrongCount,
+    maxWrong,
+    survivalRun,
+    bestSurvivalRun,
+    survivalBonusEarned,
+    onNext,
+  }: Props = $props();
+
+  const isSurvival = $derived(gameMode === 'survival');
+  const isSurvivalGameOver = $derived(isSurvival && status === 'lost');
+  const carryoverRemaining = $derived(
+    Math.min(maxWrong, Math.max(0, maxWrong - wrongCount + (survivalBonusEarned ? 1 : 0)))
+  );
+
+  const eyebrow = $derived.by(() => {
+    if (isSurvival) {
+      return status === 'won' ? `Run: ${survivalRun} Solved` : 'Missed Movie';
+    }
+    return status === 'won' ? 'Feature Complete' : 'Out of Attempts';
+  });
+
+  const outcome = $derived.by(() => {
+    if (isSurvival && status === 'lost') {
+      return `${survivalRun} ${survivalRun === 1 ? 'movie' : 'movies'} solved`;
+    }
+    return status === 'won' ? 'You guessed it!' : 'Better luck next reel';
+  });
+
+  const nextLabel = $derived.by(() => {
+    if (nextGameMode === 'standard') return 'Next Movie';
+    if (isSurvival && status === 'lost') return 'New Run';
+    if (!isSurvival && nextGameMode === 'survival') return 'Start Survival';
+    return 'Next Movie';
+  });
 </script>
 
 <div class={['result-banner', { won: status === 'won', lost: status === 'lost' }]}>
   <div class="info">
     <p class="eyebrow-row">
-      <span class="eyebrow">
-        {status === 'won' ? 'Feature Complete' : 'Out of Attempts'}
-      </span>
+      <span class="eyebrow">{eyebrow}</span>
       <span class="dot" aria-hidden="true">·</span>
-      <span class="outcome">
-        {status === 'won' ? 'You guessed it!' : 'Better luck next reel'}
-      </span>
+      <span class="outcome">{outcome}</span>
     </p>
     <h2 class="answer">
       {answer}{#if year}&nbsp;<span class="year">({year})</span>{/if}
     </h2>
     <p class="meta">
-      Streak: {streak} · Best streak: {bestStreak}
+      {#if isSurvival && status === 'won' && nextGameMode === 'survival'}
+        Carryover: {carryoverRemaining}/{maxWrong} guesses{#if survivalBonusEarned}&nbsp;<span class="bonus">(+1 flawless bonus)</span>{/if}
+      {:else if isSurvival && status === 'lost'}
+        Best run: {bestSurvivalRun}
+      {:else}
+        Streak: {streak} · Best streak: {bestStreak}
+      {/if}
     </p>
   </div>
 
-  <button type="button" class="next-btn" onclick={onNext}>
-    Next Movie
-    <span class="hint">Enter</span>
-  </button>
+  {#if !isSurvivalGameOver}
+    <button type="button" class="next-btn" onclick={onNext}>
+      {nextLabel}
+      <span class="hint">Enter</span>
+    </button>
+  {/if}
 </div>
 
 <style>
@@ -120,6 +172,11 @@
     margin: 0;
     font-size: 0.78rem;
     color: var(--text-muted);
+  }
+
+  .bonus {
+    color: var(--accent-bright);
+    font-weight: 600;
   }
 
   .next-btn {

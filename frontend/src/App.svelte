@@ -1,7 +1,19 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { DifficultyCut, GuessResult, Status } from '../bindings/hangman/internal/game';
-  import { guessLetter, setDifficultyCut, startNewGame, type GameView } from './lib/gameApi';
+  import {
+    DifficultyCut,
+    GameMode,
+    GuessResult,
+    Status,
+  } from '../bindings/hangman/internal/game';
+  import {
+    guessLetter,
+    setDifficultyCut,
+    setGameMode,
+    startNewGame,
+    startNewRun,
+    type GameView,
+  } from './lib/gameApi';
   import StatusBar from './lib/components/StatusBar.svelte';
   import HangmanFigure from './lib/components/HangmanFigure.svelte';
   import WordBoard from './lib/components/WordBoard.svelte';
@@ -26,8 +38,25 @@
     },
   ];
 
+  const MODE_OPTIONS: { id: GameMode; label: string; tip: string }[] = [
+    {
+      id: GameMode.ModeStandard,
+      label: 'Standard',
+      tip: 'Fresh 6 wrong guesses every movie',
+    },
+    {
+      id: GameMode.ModeSurvival,
+      label: 'Survival',
+      tip: 'Endless run sharing 6 wrong guesses (+1 flawless bonus)',
+    },
+  ];
+
   function cutLabel(cut: DifficultyCut): string {
     return CUT_OPTIONS.find((opt) => opt.id === cut)?.label ?? 'Matinee';
+  }
+
+  function modeLabel(mode: GameMode): string {
+    return MODE_OPTIONS.find((opt) => opt.id === mode)?.label ?? 'Standard';
   }
 
   let game = $state<GameView | null>(null);
@@ -38,12 +67,23 @@
   const isFinished = $derived(
     game?.status === Status.StatusWon || game?.status === Status.StatusLost
   );
+  const isSurvivalGameOver = $derived(
+    Boolean(game && game.status === Status.StatusLost && game.gameMode === GameMode.ModeSurvival)
+  );
   const isBlindPlaying = $derived(
     isPlaying && game?.difficultyCut === DifficultyCut.CutBlind
   );
-  const hasQueuedCut = $derived(
-    Boolean(game && isPlaying && game.nextDifficultyCut !== game.difficultyCut)
-  );
+  const queuedSummary = $derived.by(() => {
+    if (!game) return '';
+    const changes: string[] = [];
+    if (game.nextDifficultyCut !== game.difficultyCut) {
+      changes.push(cutLabel(game.nextDifficultyCut));
+    }
+    if (game.nextGameMode !== game.gameMode) {
+      changes.push(modeLabel(game.nextGameMode));
+    }
+    return changes.join(' · ');
+  });
 
   const feedback = $derived.by(() => {
     if (!game) return { text: '', tone: 'neutral' };
@@ -51,6 +91,9 @@
       return { text: 'Solved! Press Enter or click Next Movie.', tone: 'hit' };
     }
     if (game.status === Status.StatusLost) {
+      if (game.gameMode === GameMode.ModeSurvival) {
+        return { text: 'Game over. Review your run below.', tone: 'miss' };
+      }
       return { text: 'Round over. The full title is revealed above.', tone: 'miss' };
     }
     switch (game.lastGuessResult) {
@@ -92,6 +135,19 @@
     }
   }
 
+  async function handleNewRun() {
+    if (busy) return;
+    busy = true;
+    errorMsg = '';
+    try {
+      game = await startNewRun();
+    } catch (err) {
+      errorMsg = err instanceof Error ? err.message : String(err);
+    } finally {
+      busy = false;
+    }
+  }
+
   async function handleGuess(key: string) {
     if (!game || !isPlaying || busy) return;
     busy = true;
@@ -118,8 +174,22 @@
     }
   }
 
+  async function handleSetMode(mode: GameMode) {
+    if (!game || busy || game.nextGameMode === mode) return;
+    busy = true;
+    errorMsg = '';
+    try {
+      game = await setGameMode(mode);
+    } catch (err) {
+      errorMsg = err instanceof Error ? err.message : String(err);
+    } finally {
+      busy = false;
+    }
+  }
+
   function onKeyDown(event: KeyboardEvent) {
     if (event.metaKey || event.ctrlKey || event.altKey) return;
+    if (isSurvivalGameOver) return;
     if (isFinished && (event.key === 'Enter' || event.key === ' ')) {
       event.preventDefault();
       void handleNewGame();
@@ -148,7 +218,11 @@
       streak={game.streak}
       remainingInDeck={game.remainingInDeck}
       catalogSize={game.catalogSize}
-      onNewMovie={handleNewGame}
+      gameMode={game.gameMode}
+      nextGameMode={game.nextGameMode}
+      survivalRun={game.survivalRun}
+      bestSurvivalRun={game.bestSurvivalRun}
+      onNewAction={handleNewRun}
     />
 
     <div class="mode-strip">
@@ -169,15 +243,30 @@
         </div>
       </div>
 
-      {#if hasQueuedCut}
-        <span class="queued-note">
-          Next movie: <strong>{cutLabel(game.nextDifficultyCut)}</strong>
-        </span>
-      {:else if game.difficultyCut !== DifficultyCut.CutMatinee}
-        <span class="active-cut-note">
-          Active: {cutLabel(game.difficultyCut)}
-        </span>
-      {/if}
+      <div class="strip-right">
+        {#if queuedSummary}
+          <span class="queued-note">
+            Next: <strong>{queuedSummary}</strong>
+          </span>
+        {/if}
+
+        <div class="cut-control" role="group" aria-label="Game mode for next movie">
+          <span class="strip-label">Mode</span>
+          <div class="segmented">
+            {#each MODE_OPTIONS as opt}
+              <button
+                type="button"
+                class={['seg-btn', { active: game.nextGameMode === opt.id }]}
+                title={opt.tip}
+                aria-pressed={game.nextGameMode === opt.id}
+                onclick={() => handleSetMode(opt.id)}
+              >
+                {opt.label}
+              </button>
+            {/each}
+          </div>
+        </div>
+      </div>
     </div>
 
     <section class="stage">
@@ -212,6 +301,13 @@
             year={game.year}
             streak={game.streak}
             bestStreak={game.bestStreak}
+            gameMode={game.gameMode}
+            nextGameMode={game.nextGameMode}
+            wrongCount={game.wrongCount}
+            maxWrong={game.maxWrong}
+            survivalRun={game.survivalRun}
+            bestSurvivalRun={game.bestSurvivalRun}
+            survivalBonusEarned={game.survivalBonusEarned}
             onNext={handleNewGame}
           />
         {:else}
@@ -223,13 +319,34 @@
     </section>
 
     <section class="keyboard-wrap">
-      <Keyboard
-        correctLetters={game.correctLetters ?? []}
-        wrongLetters={game.wrongLetters ?? []}
-        preRevealedLetters={game.preRevealedLetters ?? []}
-        disabled={!isPlaying || busy}
-        onGuess={handleGuess}
-      />
+      {#if isSurvivalGameOver}
+        <div class="gameover-panel" role="alert">
+          <div class="gameover-copy">
+            <span class="gameover-badge">Game Over</span>
+            <p class="gameover-summary">
+              You solved <strong>{game.survivalRun}</strong>
+              {game.survivalRun === 1 ? 'movie' : 'movies'} · Best run:
+              <strong>{game.bestSurvivalRun}</strong>
+            </p>
+            <p class="gameover-note">
+              {game.nextGameMode === GameMode.ModeSurvival
+                ? 'Play Again starts fresh with 6 guesses and resets your current run.'
+                : 'Switching to Standard keeps your session stats untouched.'}
+            </p>
+          </div>
+          <button type="button" class="play-again-btn" onclick={handleNewGame}>
+            {game.nextGameMode === GameMode.ModeSurvival ? 'Play Again' : 'Start Standard'}
+          </button>
+        </div>
+      {:else}
+        <Keyboard
+          correctLetters={game.correctLetters ?? []}
+          wrongLetters={game.wrongLetters ?? []}
+          preRevealedLetters={game.preRevealedLetters ?? []}
+          disabled={!isPlaying || busy}
+          onGuess={handleGuess}
+        />
+      {/if}
     </section>
   {:else if errorMsg}
     <div class="loading error">
@@ -253,11 +370,18 @@
 
   .mode-strip {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 10px 16px;
     padding: 0 28px 6px;
     min-height: 34px;
+  }
+
+  .strip-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
   }
 
   .cut-control {
@@ -306,13 +430,9 @@
   }
 
   .queued-note {
-    font-size: 0.76rem;
-    color: var(--accent-bright);
-  }
-
-  .active-cut-note {
     font-size: 0.74rem;
-    color: var(--text-muted);
+    color: var(--accent-bright);
+    white-space: nowrap;
   }
 
   .stage {
@@ -398,6 +518,76 @@
 
   .keyboard-wrap {
     padding: 0 28px;
+  }
+
+  .gameover-panel {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 24px 28px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, rgba(224, 108, 101, 0.16), rgba(24, 29, 41, 0.94));
+    border: 1px solid rgba(224, 108, 101, 0.5);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.32);
+    animation: fadeRise 0.24s ease-out;
+  }
+
+  .gameover-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .gameover-badge {
+    font-size: 1.55rem;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--miss);
+    line-height: 1.1;
+  }
+
+  .gameover-summary {
+    margin: 0;
+    font-size: 1rem;
+    color: var(--text);
+  }
+
+  .gameover-note {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .play-again-btn {
+    flex-shrink: 0;
+    padding: 13px 24px;
+    border-radius: 12px;
+    border: none;
+    background: var(--accent);
+    color: #15120c;
+    font-size: 0.95rem;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, transform 0.1s ease;
+  }
+
+  .play-again-btn:hover {
+    background: var(--accent-bright);
+    transform: translateY(-1px);
+  }
+
+  @keyframes fadeRise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 
   .loading {

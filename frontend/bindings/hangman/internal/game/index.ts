@@ -3,6 +3,7 @@
 
 export {
     DifficultyCut,
+    GameMode,
     GuessResult,
     Status,
     TileKind

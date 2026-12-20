@@ -17,11 +17,20 @@ func NewGameService(engine *game.Engine) *GameService {
 	return &GameService{engine: engine}
 }
 
-// StartNewGame begins a new round with the next movie in the shuffled deck.
+// StartNewGame begins a new round with the next movie in the shuffled deck,
+// continuing an active Survival run when called after a win.
 func (s *GameService) StartNewGame() (game.View, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return s.engine.StartNewGame()
+}
+
+// StartNewRun always starts a fresh movie with a full guess budget and resets
+// any active Survival run counter.
+func (s *GameService) StartNewRun() (game.View, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.engine.StartNewRun()
 }
 
 // GuessLetter submits a single A-Z or 0-9 character guess for the active round.
@@ -43,4 +52,11 @@ func (s *GameService) SetDifficultyCut(cut game.DifficultyCut) (game.View, error
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return s.engine.SetDifficultyCut(cut)
+}
+
+// SetGameMode sets the game mode (Standard or endless Survival) for the next movie.
+func (s *GameService) SetGameMode(mode game.GameMode) (game.View, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.engine.SetGameMode(mode)
 }

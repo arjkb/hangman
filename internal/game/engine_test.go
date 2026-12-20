@@ -440,3 +440,255 @@ func TestInvalidDifficultyCutRejected(t *testing.T) {
 		t.Fatalf("expected NewEngine to reject invalid difficulty cut, got %v", err)
 	}
 }
+
+func TestSurvivalEndlessCarryoverBonusAndNewRunReset(t *testing.T) {
+	eng := newTestEngine(t, []movie.Movie{
+		{ID: "one", Title: "Ab"},
+		{ID: "two", Title: "Cd"},
+		{ID: "three", Title: "Ef"},
+		{ID: "four", Title: "Gh"},
+		{ID: "five", Title: "Ij"},
+	}, Config{
+		MaxWrong:       6,
+		RevealFraction: 0,
+		DifficultyCut:  CutDirectors,
+		GameMode:       ModeSurvival,
+	})
+
+	solveCurrent := func(missCount int) View {
+		t.Helper()
+		misses := []string{"Z", "X", "Q", "V", "K", "J"}
+		for i := 0; i < missCount; i++ {
+			eng.Guess(misses[i])
+		}
+		var v View
+		for r := range eng.targetChars {
+			v = eng.Guess(string(r))
+			if v.Status == StatusWon {
+				return v
+			}
+		}
+		t.Fatalf("failed to solve movie, status=%s wrong=%d", v.Status, v.WrongCount)
+		return v
+	}
+
+	// Movie 1: solve with 2 misses.
+	v, err := eng.StartNewGame()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v.GameMode != ModeSurvival || v.SurvivalRun != 0 || v.BestSurvivalRun != 0 {
+		t.Fatalf("unexpected initial survival state: %+v", v)
+	}
+	v = solveCurrent(2)
+	if v.WrongCount != 2 || v.RoundWrongCount != 2 || v.SurvivalRun != 1 || v.BestSurvivalRun != 1 || v.SurvivalBonusEarned {
+		t.Fatalf("unexpected win 1 state: wrong=%d roundWrong=%d run=%d best=%d bonus=%v",
+			v.WrongCount, v.RoundWrongCount, v.SurvivalRun, v.BestSurvivalRun, v.SurvivalBonusEarned)
+	}
+
+	// Movie 2: starts with 2 carried-over misses; solve flawlessly to earn +1 bonus.
+	v, err = eng.StartNewGame()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v.WrongCount != 2 || v.RoundWrongCount != 0 || v.SurvivalRun != 1 {
+		t.Fatalf("expected carryover wrong=2 run=1, got wrong=%d roundWrong=%d run=%d", v.WrongCount, v.RoundWrongCount, v.SurvivalRun)
+	}
+	v = solveCurrent(0)
+	if !v.SurvivalBonusEarned || v.SurvivalRun != 2 || v.BestSurvivalRun != 2 {
+		t.Fatalf("expected flawless bonus on movie 2 win, got run=%d best=%d bonus=%v",
+			v.SurvivalRun, v.BestSurvivalRun, v.SurvivalBonusEarned)
+	}
+
+	// Movie 3: starts with 1 miss (2 - 1 bonus); continues endlessly past 3.
+	v, err = eng.StartNewGame()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v.WrongCount != 1 || v.SurvivalRun != 2 {
+		t.Fatalf("expected movie 3 wrong=1 run=2, got wrong=%d run=%d", v.WrongCount, v.SurvivalRun)
+	}
+	v = solveCurrent(0)
+	if v.SurvivalRun != 3 || v.BestSurvivalRun != 3 || !v.SurvivalBonusEarned {
+		t.Fatalf("expected run=3 best=3 bonus=true, got run=%d best=%d bonus=%v",
+			v.SurvivalRun, v.BestSurvivalRun, v.SurvivalBonusEarned)
+	}
+
+	// Movie 4: starts with 0 misses (1 - 1 bonus); solve to reach run=4.
+	v, err = eng.StartNewGame()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v.WrongCount != 0 || v.SurvivalRun != 3 {
+		t.Fatalf("expected movie 4 wrong=0 run=3, got wrong=%d run=%d", v.WrongCount, v.SurvivalRun)
+	}
+	v = solveCurrent(1)
+	if v.SurvivalRun != 4 || v.BestSurvivalRun != 4 {
+		t.Fatalf("expected run=4 best=4, got run=%d best=%d", v.SurvivalRun, v.BestSurvivalRun)
+	}
+
+	// Calling StartNewRun even from a win screen resets run, budget, and stats while keeping best run.
+	v, err = eng.StartNewRun()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v.SurvivalRun != 0 || v.WrongCount != 0 || v.BestSurvivalRun != 4 {
+		t.Fatalf("expected StartNewRun reset with best preserved, got run=%d wrong=%d best=%d",
+			v.SurvivalRun, v.WrongCount, v.BestSurvivalRun)
+	}
+	if v.Wins != 0 || v.Losses != 0 || v.Streak != 0 || v.BestStreak != 0 {
+		t.Fatalf("expected StartNewRun to reset stats, got wins=%d losses=%d streak=%d bestStreak=%d",
+			v.Wins, v.Losses, v.Streak, v.BestStreak)
+	}
+}
+
+func TestSurvivalBonusCappedAtMaxWrong(t *testing.T) {
+	eng := newTestEngine(t, []movie.Movie{
+		{ID: "one", Title: "Ab"},
+		{ID: "two", Title: "Cd"},
+	}, Config{
+		MaxWrong:       6,
+		RevealFraction: 0,
+		DifficultyCut:  CutDirectors,
+		GameMode:       ModeSurvival,
+	})
+
+	if _, err := eng.StartNewGame(); err != nil {
+		t.Fatal(err)
+	}
+	for r := range eng.targetChars {
+		v := eng.Guess(string(r))
+		if v.Status == StatusWon {
+			if v.WrongCount != 0 || v.SurvivalBonusEarned {
+				t.Fatalf("expected no bonus beyond max budget, got wrong=%d bonus=%v", v.WrongCount, v.SurvivalBonusEarned)
+			}
+			break
+		}
+	}
+	v, err := eng.StartNewGame()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v.WrongCount != 0 || v.SurvivalRun != 1 {
+		t.Fatalf("expected movie 2 with 0 wrong guesses and run=1, got wrong=%d run=%d", v.WrongCount, v.SurvivalRun)
+	}
+}
+
+func TestSurvivalLossAndAbandonResetRun(t *testing.T) {
+	eng := newTestEngine(t, []movie.Movie{
+		{ID: "one", Title: "Ab"},
+		{ID: "two", Title: "Cd"},
+		{ID: "three", Title: "Ef"},
+	}, Config{
+		MaxWrong:       6,
+		RevealFraction: 0,
+		DifficultyCut:  CutDirectors,
+		GameMode:       ModeSurvival,
+	})
+
+	// Movie 1 win with 4 misses.
+	if _, err := eng.StartNewGame(); err != nil {
+		t.Fatal(err)
+	}
+	for _, ch := range []string{"Z", "X", "Q", "V"} {
+		eng.Guess(ch)
+	}
+	for r := range eng.targetChars {
+		if v := eng.Guess(string(r)); v.Status == StatusWon {
+			break
+		}
+	}
+
+	// Movie 2 starts with 4 misses; 2 more misses ends the run while preserving final run count for UI.
+	v, err := eng.StartNewGame()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v.WrongCount != 4 || v.SurvivalRun != 1 {
+		t.Fatalf("expected movie 2 wrong=4 run=1, got wrong=%d run=%d", v.WrongCount, v.SurvivalRun)
+	}
+	eng.Guess("K")
+	v = eng.Guess("J")
+	if v.Status != StatusLost || v.SurvivalRun != 1 || v.BestSurvivalRun != 1 {
+		t.Fatalf("expected survival lost keeping final run=1, got status=%s run=%d best=%d",
+			v.Status, v.SurvivalRun, v.BestSurvivalRun)
+	}
+
+	// Next movie resets run, budget, and stats while preserving bestSurvivalRun.
+	v, err = eng.StartNewGame()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v.SurvivalRun != 0 || v.WrongCount != 0 || v.BestSurvivalRun != 1 {
+		t.Fatalf("expected reset after loss, got run=%d wrong=%d best=%d", v.SurvivalRun, v.WrongCount, v.BestSurvivalRun)
+	}
+	if v.Wins != 0 || v.Losses != 0 || v.Streak != 0 || v.BestStreak != 0 {
+		t.Fatalf("expected stats reset after survival game over, got wins=%d losses=%d streak=%d bestStreak=%d",
+			v.Wins, v.Losses, v.Streak, v.BestStreak)
+	}
+
+	// Abandoning mid-round resets run and budget.
+	eng.Guess("Z")
+	v, err = eng.StartNewGame()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v.SurvivalRun != 0 || v.WrongCount != 0 {
+		t.Fatalf("expected reset after mid-round skip, got run=%d wrong=%d", v.SurvivalRun, v.WrongCount)
+	}
+}
+
+func TestGameModeSwitchNextRoundAndValidation(t *testing.T) {
+	eng := newTestEngine(t, []movie.Movie{
+		{ID: "one", Title: "Ab"},
+		{ID: "two", Title: "Cd"},
+	}, DefaultConfig())
+
+	v, err := eng.StartNewGame()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v.GameMode != ModeStandard || v.NextGameMode != ModeStandard || v.SurvivalRun != 0 {
+		t.Fatalf("expected default standard mode, got %+v", v)
+	}
+
+	// Queue Survival mid-round: active round stays Standard.
+	v, err = eng.SetGameMode(ModeSurvival)
+	if err != nil {
+		t.Fatalf("SetGameMode failed: %v", err)
+	}
+	if v.GameMode != ModeStandard || v.NextGameMode != ModeSurvival || v.Status != StatusPlaying {
+		t.Fatalf("expected queued survival without disrupting round, got %+v", v)
+	}
+
+	// Next movie starts Survival with fresh budget.
+	v, err = eng.StartNewGame()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v.GameMode != ModeSurvival || v.SurvivalRun != 0 || v.WrongCount != 0 {
+		t.Fatalf("expected survival mode on next round, got %+v", v)
+	}
+
+	// Queue Standard mid-survival, then start next movie to reset cleanly.
+	if _, err := eng.SetGameMode(ModeStandard); err != nil {
+		t.Fatal(err)
+	}
+	v, err = eng.StartNewGame()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v.GameMode != ModeStandard || v.SurvivalRun != 0 || v.WrongCount != 0 {
+		t.Fatalf("expected clean reset to standard, got %+v", v)
+	}
+
+	// Invalid mode rejected.
+	if _, err := eng.SetGameMode(GameMode("arcade")); err != ErrInvalidGameMode {
+		t.Fatalf("expected ErrInvalidGameMode, got %v", err)
+	}
+	if _, err := NewEngine(stubRepo{movies: []movie.Movie{{ID: "s", Title: "Demo"}}}, Config{
+		GameMode: GameMode("arcade"),
+	}); err != ErrInvalidGameMode {
+		t.Fatalf("expected NewEngine to reject invalid game mode, got %v", err)
+	}
+}

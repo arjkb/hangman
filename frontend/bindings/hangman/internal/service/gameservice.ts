@@ -36,8 +36,24 @@ export function SetDifficultyCut(cut: game$0.DifficultyCut): $CancellablePromise
 }
 
 /**
- * StartNewGame begins a new round with the next movie in the shuffled deck.
+ * SetGameMode sets the game mode (Standard or endless Survival) for the next movie.
+ */
+export function SetGameMode(mode: game$0.GameMode): $CancellablePromise<game$0.View> {
+    return $Call.ByID(3993195785, mode);
+}
+
+/**
+ * StartNewGame begins a new round with the next movie in the shuffled deck,
+ * continuing an active Survival run when called after a win.
  */
 export function StartNewGame(): $CancellablePromise<game$0.View> {
     return $Call.ByID(3830385864);
+}
+
+/**
+ * StartNewRun always starts a fresh movie with a full guess budget and resets
+ * any active Survival run counter.
+ */
+export function StartNewRun(): $CancellablePromise<game$0.View> {
+    return $Call.ByID(409377643);
 }

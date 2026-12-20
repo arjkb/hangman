@@ -52,12 +52,21 @@ const (
 	CutBlind     DifficultyCut = "blind_cut"
 )
 
+// GameMode controls whether attempts reset each movie or carry across an endless run.
+type GameMode string
+
+const (
+	ModeStandard GameMode = "standard"
+	ModeSurvival GameMode = "survival"
+)
+
 // Config controls Hangman rules.
 type Config struct {
 	MaxWrong       int
 	RevealFraction float64
 	MinHidden      int
 	DifficultyCut  DifficultyCut
+	GameMode       GameMode
 	Rand           *rand.Rand
 }
 
@@ -68,6 +77,7 @@ func DefaultConfig() Config {
 		RevealFraction: 0.25,
 		MinHidden:      3,
 		DifficultyCut:  CutMatinee,
+		GameMode:       ModeStandard,
 	}
 }
 
@@ -88,10 +98,16 @@ type View struct {
 	Losses             int         `json:"losses"`
 	Streak             int         `json:"streak"`
 	BestStreak         int         `json:"bestStreak"`
-	CatalogSize        int           `json:"catalogSize"`
-	RemainingInDeck    int           `json:"remainingInDeck"`
-	DifficultyCut      DifficultyCut `json:"difficultyCut"`
-	NextDifficultyCut  DifficultyCut `json:"nextDifficultyCut"`
-	Answer             string        `json:"answer,omitempty"`
-	Year               int           `json:"year,omitempty"`
+	CatalogSize         int           `json:"catalogSize"`
+	RemainingInDeck     int           `json:"remainingInDeck"`
+	DifficultyCut       DifficultyCut `json:"difficultyCut"`
+	NextDifficultyCut   DifficultyCut `json:"nextDifficultyCut"`
+	GameMode            GameMode      `json:"gameMode"`
+	NextGameMode        GameMode      `json:"nextGameMode"`
+	RoundWrongCount     int           `json:"roundWrongCount"`
+	SurvivalRun         int           `json:"survivalRun"`
+	BestSurvivalRun     int           `json:"bestSurvivalRun"`
+	SurvivalBonusEarned bool          `json:"survivalBonusEarned"`
+	Answer              string        `json:"answer,omitempty"`
+	Year                int           `json:"year,omitempty"`
 }
