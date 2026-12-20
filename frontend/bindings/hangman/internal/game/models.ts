@@ -66,8 +66,8 @@ export enum Status {
 
 /**
  * Tile represents a single character slot returned to the frontend.
- * While Status is playing, unrevealed guessable tiles omit Char so the
- * answer is never leaked before the round concludes.
+ * While Status is playing, unrevealed guessable tiles omit Char and use
+ * TileHidden so neither the character nor its kind is leaked before the round concludes.
  */
 export interface Tile {
     "char": string;
@@ -87,6 +87,7 @@ export enum TileKind {
 
     TileLetter = "letter",
     TileDigit = "digit",
+    TileHidden = "hidden",
     TilePunct = "punct",
     TileSpace = "space",
 };

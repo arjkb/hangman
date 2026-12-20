@@ -491,13 +491,15 @@ func (e *Engine) buildTiles() []Tile {
 		isRevealed := isPre || e.guessed[key]
 
 		char := ""
+		outKind := TileHidden
 		if isRevealed || e.status == StatusWon || e.status == StatusLost {
 			char = string(r)
+			outKind = kind
 		}
 
 		tiles = append(tiles, Tile{
 			Char:        char,
-			Kind:        kind,
+			Kind:        outKind,
 			Revealed:    isRevealed,
 			PreRevealed: isPre,
 		})

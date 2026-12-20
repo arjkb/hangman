@@ -97,15 +97,17 @@ func TestAnswerHiddenDuringPlayAndPunctuationVisible(t *testing.T) {
 			if !tile.Revealed || tile.Char != " " {
 				t.Fatalf("expected space tile revealed, got %+v", tile)
 			}
+		case TileHidden:
+			if tile.Revealed || tile.Char != "" {
+				t.Fatalf("hidden tile leaked state: %+v", tile)
+			}
+			hiddenCount++
 		case TileLetter, TileDigit:
-			if !tile.Revealed && tile.Char != "" {
-				t.Fatalf("unrevealed tile leaked char: %+v", tile)
-			}
-			if tile.Revealed && !tile.PreRevealed {
-				t.Fatalf("expected initial revealed char to be marked preRevealed: %+v", tile)
-			}
 			if !tile.Revealed {
-				hiddenCount++
+				t.Fatalf("unrevealed tile leaked kind %s: %+v", tile.Kind, tile)
+			}
+			if !tile.PreRevealed {
+				t.Fatalf("expected initial revealed char to be marked preRevealed: %+v", tile)
 			}
 		}
 	}
@@ -127,18 +129,18 @@ func TestDigitsAreGuessableAndCaseInsensitive(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	// Digit '7' must be hidden initially when RevealFraction is 0.
-	if view.DisplayTitle[2].Kind != TileDigit || view.DisplayTitle[2].Revealed {
-		t.Fatalf("expected digit '7' hidden initially, got %+v", view.DisplayTitle[2])
+	// Digit '7' must be hidden initially with masked kind when RevealFraction is 0.
+	if view.DisplayTitle[2].Kind != TileHidden || view.DisplayTitle[2].Revealed || view.DisplayTitle[2].Char != "" {
+		t.Fatalf("expected digit '7' masked as TileHidden initially, got %+v", view.DisplayTitle[2])
 	}
 
-	// Guessing '7' reveals it.
+	// Guessing '7' reveals it and restores TileDigit kind.
 	view = eng.Guess("7")
 	if view.LastGuessResult != GuessHit {
 		t.Fatalf("expected hit for '7', got %s", view.LastGuessResult)
 	}
-	if !view.DisplayTitle[2].Revealed || view.DisplayTitle[2].Char != "7" {
-		t.Fatalf("expected '7' revealed, got %+v", view.DisplayTitle[2])
+	if view.DisplayTitle[2].Kind != TileDigit || !view.DisplayTitle[2].Revealed || view.DisplayTitle[2].Char != "7" {
+		t.Fatalf("expected '7' revealed as TileDigit, got %+v", view.DisplayTitle[2])
 	}
 
 	// Lowercase 'e' reveals both 'e' positions, preserving lowercase display.
@@ -1212,5 +1214,65 @@ func TestLossRevealsRemainingUnviewedClues(t *testing.T) {
 	if v.Status != StatusWon || len(v.Clues) != 1 || v.CluesRevealed != 1 {
 		t.Fatalf("expected only 1 clue shown on win, got status=%s len=%d revealed=%d",
 			v.Status, len(v.Clues), v.CluesRevealed)
+	}
+}
+
+func TestUnrevealedTilesMaskKindAcrossAllCuts(t *testing.T) {
+	cuts := []DifficultyCut{CutMatinee, CutDirectors, CutBlind}
+	for _, cut := range cuts {
+		t.Run(string(cut), func(t *testing.T) {
+			eng := newTestEngine(t, []movie.Movie{
+				{ID: "sample-mixed-2099", Title: "Title 2099: Demo", Year: 2099},
+			}, Config{
+				MaxWrong:       6,
+				RevealFraction: 0.25,
+				MinHidden:      3,
+				DifficultyCut:  cut,
+				GameMode:       ModeStandard,
+			})
+
+			view, err := eng.StartNewGame()
+			if err != nil {
+				t.Fatalf("StartNewGame failed: %v", err)
+			}
+
+			hiddenCount := 0
+			for i, tile := range view.DisplayTitle {
+				if !tile.Revealed {
+					hiddenCount++
+					if tile.Kind != TileHidden || tile.Char != "" {
+						t.Fatalf("tile[%d] leaked kind/char while playing: %+v", i, tile)
+					}
+				} else if tile.Kind == TileHidden {
+					t.Fatalf("revealed tile[%d] should expose real kind: %+v", i, tile)
+				}
+			}
+			if hiddenCount == 0 {
+				t.Fatalf("expected unrevealed tiles for cut %s", cut)
+			}
+
+			// After losing, all tiles expose their real letter/digit kinds.
+			for _, ch := range []string{"Z", "X", "Q", "V", "K", "J"} {
+				view = eng.Guess(ch)
+			}
+			if view.Status != StatusLost {
+				t.Fatalf("expected lost status, got %s", view.Status)
+			}
+			sawLetter, sawDigit := false, false
+			for i, tile := range view.DisplayTitle {
+				if tile.Kind == TileHidden {
+					t.Fatalf("tile[%d] stayed hidden after loss: %+v", i, tile)
+				}
+				if tile.Kind == TileLetter {
+					sawLetter = true
+				}
+				if tile.Kind == TileDigit {
+					sawDigit = true
+				}
+			}
+			if !sawLetter || !sawDigit {
+				t.Fatalf("expected real letter and digit kinds after loss, sawLetter=%v sawDigit=%v", sawLetter, sawDigit)
+			}
+		})
 	}
 }
