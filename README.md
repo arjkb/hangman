@@ -4,7 +4,7 @@ A desktop Hangman game built with **Go**, **Wails v3**, and **Svelte 5 (TypeScri
 
 ## Features
 
-- **100-movie curated catalog** stored in `data/movies.json` (embedded into the app binary via `go:embed`) and validated strictly against `data/movies.schema.json`.
+- **100-movie curated catalog** stored in `data/movies.json` (embedded into the app binary via `go:embed`); the Go loader validates the catalog and `data/movies.schema.json` documents the format.
 - **Start screen:** Choose your Difficulty Cut and Mode before starting each session; mode switches isolate decks and stats while keeping your best Survival run.
 - **Difficulty Cuts** (changes apply to the next movie):
   - **Matinee:** Random starting hints with spaces and punctuation shown.
