@@ -13,15 +13,18 @@
 
 <div class={['result-banner', { won: status === 'won', lost: status === 'lost' }]}>
   <div class="info">
-    <span class="eyebrow">
-      {status === 'won' ? 'Feature Complete' : 'Out of Attempts'}
-    </span>
-    <h2>
-      {status === 'won' ? 'You guessed it!' : 'Better luck next reel'}
-    </h2>
-    <p class="answer">
-      <strong>{answer}</strong>{#if year}&nbsp;<span class="year">({year})</span>{/if}
+    <p class="eyebrow-row">
+      <span class="eyebrow">
+        {status === 'won' ? 'Feature Complete' : 'Out of Attempts'}
+      </span>
+      <span class="dot" aria-hidden="true">·</span>
+      <span class="outcome">
+        {status === 'won' ? 'You guessed it!' : 'Better luck next reel'}
+      </span>
     </p>
+    <h2 class="answer">
+      {answer}{#if year}&nbsp;<span class="year">({year})</span>{/if}
+    </h2>
     <p class="meta">
       Streak: {streak} · Best streak: {bestStreak}
     </p>
@@ -39,7 +42,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 18px;
-    padding: 16px 20px;
+    padding: 16px 22px;
     border-radius: 14px;
     border: 1px solid var(--border);
     background: var(--surface);
@@ -56,8 +59,20 @@
     border-color: rgba(224, 108, 101, 0.45);
   }
 
+  .info {
+    min-width: 0;
+  }
+
+  .eyebrow-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    line-height: 1.3;
+  }
+
   .eyebrow {
-    display: inline-block;
     font-size: 0.7rem;
     font-weight: 700;
     letter-spacing: 0.08em;
@@ -73,28 +88,42 @@
     color: var(--miss);
   }
 
-  h2 {
-    margin: 2px 0 4px;
-    font-size: 1.18rem;
+  .dot {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    opacity: 0.7;
+  }
+
+  .outcome {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--text-muted);
   }
 
   .answer {
-    margin: 0;
-    font-size: 1rem;
+    margin: 5px 0 6px;
+    font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
     color: var(--text);
+    overflow-wrap: break-word;
   }
 
   .year {
+    font-size: 0.7em;
+    font-weight: 500;
     color: var(--text-muted);
   }
 
   .meta {
-    margin: 4px 0 0;
+    margin: 0;
     font-size: 0.78rem;
     color: var(--text-muted);
   }
 
   .next-btn {
+    flex-shrink: 0;
     display: inline-flex;
     align-items: center;
     gap: 10px;
