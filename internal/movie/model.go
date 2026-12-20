@@ -6,8 +6,8 @@ type Catalog struct {
 	Movies        []Movie `json:"movies"`
 }
 
-// Movie represents a single movie entry. Only ID and Title are required in Phase 1;
-// all other fields are optional and reserved for future clue and education features.
+// Movie represents a single movie entry. Only ID and Title are required;
+// all other fields are optional metadata.
 type Movie struct {
 	ID         string     `json:"id"`
 	Title      string     `json:"title"`
@@ -23,7 +23,7 @@ type Movie struct {
 	Tags       []string   `json:"tags,omitempty"`
 }
 
-// Clue stores a progressive hint for future clue modes.
+// Clue stores an ordered progressive hint for a movie.
 type Clue struct {
 	Level int    `json:"level"`
 	Type  string `json:"type"`

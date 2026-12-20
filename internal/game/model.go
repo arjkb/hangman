@@ -76,7 +76,7 @@ type Config struct {
 	Rand           *rand.Rand
 }
 
-// DefaultConfig returns the standard Phase 1 configuration.
+// DefaultConfig returns the standard Hangman configuration.
 func DefaultConfig() Config {
 	return Config{
 		MaxWrong:       6,
