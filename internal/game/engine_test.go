@@ -904,3 +904,139 @@ func TestStandardSkippedMoviesTrackedAndResetStreak(t *testing.T) {
 			v.Skipped, v.Wins, v.Losses, v.RoundNumber)
 	}
 }
+
+func TestModeSwitchIsolatesDeckAndStatsPreservingBestRun(t *testing.T) {
+	eng := newTestEngine(t, []movie.Movie{
+		{ID: "one", Title: "Ab"},
+		{ID: "two", Title: "Cd"},
+		{ID: "three", Title: "Ef"},
+		{ID: "four", Title: "Gh"},
+	}, Config{
+		MaxWrong:       6,
+		RevealFraction: 0,
+		DifficultyCut:  CutDirectors,
+		GameMode:       ModeStandard,
+	})
+
+	// Idle toggle before first game still starts cleanly at Round 1, Deck (N-1)/N.
+	if _, err := eng.SetGameMode(ModeSurvival); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := eng.SetGameMode(ModeStandard); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := eng.SetGameMode(ModeSurvival); err != nil {
+		t.Fatal(err)
+	}
+
+	// Survival: win movie 1 with 2 wrong guesses, then win movie 2 cleanly (bestSurvivalRun=2).
+	v, err := eng.StartNewGame()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v.RoundNumber != 1 || v.RemainingInDeck != 3 {
+		t.Fatalf("expected fresh Survival deck Round 1 Rem 3, got round=%d rem=%d", v.RoundNumber, v.RemainingInDeck)
+	}
+	eng.Guess("Z")
+	eng.Guess("X")
+	for r := range eng.targetChars {
+		v = eng.Guess(string(r))
+		if v.Status == StatusWon {
+			break
+		}
+	}
+	if _, err := eng.StartNewGame(); err != nil {
+		t.Fatal(err)
+	}
+	var lastSurvivalAnswer string
+	for r := range eng.targetChars {
+		v = eng.Guess(string(r))
+		if v.Status == StatusWon {
+			lastSurvivalAnswer = v.Answer
+			break
+		}
+	}
+	if v.SurvivalRun != 2 || v.BestSurvivalRun != 2 || v.RemainingInDeck != 2 {
+		t.Fatalf("unexpected Survival state before switch: run=%d best=%d rem=%d",
+			v.SurvivalRun, v.BestSurvivalRun, v.RemainingInDeck)
+	}
+
+	// Switch Survival -> Standard: deck reshuffles, all stats reset, bestSurvivalRun preserved.
+	eng.ReturnToMenu()
+	if _, err := eng.SetGameMode(ModeStandard); err != nil {
+		t.Fatal(err)
+	}
+	v, err = eng.StartNewGame()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v.GameMode != ModeStandard || v.RoundNumber != 1 || v.RemainingInDeck != 3 {
+		t.Fatalf("expected clean Standard start Round 1 Rem 3, got mode=%s round=%d rem=%d",
+			v.GameMode, v.RoundNumber, v.RemainingInDeck)
+	}
+	if v.Wins != 0 || v.Losses != 0 || v.Skipped != 0 || v.Streak != 0 || v.BestStreak != 0 ||
+		v.WrongCount != 0 || v.RoundWrongCount != 0 || v.SurvivalRun != 0 ||
+		v.SurvivalBonusEarned || v.DeckReshuffled || v.BestSurvivalRun != 2 {
+		t.Fatalf("expected isolated Standard stats with bestSurvivalRun=2, got %+v", v)
+	}
+	// Resolve movie 1 to verify it did not immediately repeat the last Survival movie.
+	for r := range eng.targetChars {
+		v = eng.Guess(string(r))
+		if v.Status == StatusWon {
+			break
+		}
+	}
+	if strings.EqualFold(v.Answer, lastSurvivalAnswer) {
+		t.Fatalf("mode switch immediately repeated %q", lastSurvivalAnswer)
+	}
+
+	// Play Standard round 2 (lose), start round 3, then exit to menu.
+	if _, err := eng.StartNewGame(); err != nil {
+		t.Fatal(err)
+	}
+	for _, ch := range []string{"Z", "X", "Q", "V", "B", "K"} {
+		v = eng.Guess(ch)
+		if v.Status == StatusLost {
+			break
+		}
+	}
+	if _, err := eng.StartNewGame(); err != nil {
+		t.Fatal(err)
+	}
+	eng.ReturnToMenu()
+
+	// Idle toggle Standard -> Survival -> Standard must NOT wipe the in-progress Standard deck.
+	if _, err := eng.SetGameMode(ModeSurvival); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := eng.SetGameMode(ModeStandard); err != nil {
+		t.Fatal(err)
+	}
+	v, err = eng.StartNewGame()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v.GameMode != ModeStandard || v.RoundNumber != 4 || v.RemainingInDeck != 0 ||
+		v.Wins != 1 || v.Losses != 1 || v.Skipped != 1 || v.BestStreak != 1 {
+		t.Fatalf("expected in-progress Standard deck preserved across idle toggle, got %+v", v)
+	}
+
+	// Switch Standard -> Survival: deck reshuffles, all stats reset, bestSurvivalRun preserved.
+	eng.ReturnToMenu()
+	if _, err := eng.SetGameMode(ModeSurvival); err != nil {
+		t.Fatal(err)
+	}
+	v, err = eng.StartNewGame()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v.GameMode != ModeSurvival || v.RoundNumber != 1 || v.RemainingInDeck != 3 {
+		t.Fatalf("expected clean Survival start Round 1 Rem 3, got mode=%s round=%d rem=%d",
+			v.GameMode, v.RoundNumber, v.RemainingInDeck)
+	}
+	if v.Wins != 0 || v.Losses != 0 || v.Skipped != 0 || v.Streak != 0 || v.BestStreak != 0 ||
+		v.WrongCount != 0 || v.RoundWrongCount != 0 || v.SurvivalRun != 0 ||
+		v.SurvivalBonusEarned || v.DeckReshuffled || v.DeckComplete || v.BestSurvivalRun != 2 {
+		t.Fatalf("expected isolated Survival stats with bestSurvivalRun=2, got %+v", v)
+	}
+}

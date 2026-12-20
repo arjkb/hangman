@@ -31,10 +31,11 @@ type Engine struct {
 	deckPos        int
 	deckReshuffled bool
 
-	roundCut  DifficultyCut
-	nextCut   DifficultyCut
-	roundMode GameMode
-	nextMode  GameMode
+	roundCut       DifficultyCut
+	nextCut        DifficultyCut
+	roundMode      GameMode
+	nextMode       GameMode
+	lastPlayedMode GameMode
 
 	current     movie.Movie
 	targetChars map[rune]bool
@@ -141,8 +142,10 @@ func (e *Engine) SetGameMode(mode GameMode) (View, error) {
 	return e.View(), nil
 }
 
-// ReturnToMenu exits the active round/run back to the idle setup screen while
-// keeping the deck position, bestSurvivalRun, and current cut/mode selections.
+// ReturnToMenu exits the active round/run back to the idle setup screen.
+// If the player resumes the same mode, Standard keeps its deck and stats;
+// switching to a different mode starts fresh with a newly shuffled deck.
+// bestSurvivalRun is always preserved as the session high score.
 func (e *Engine) ReturnToMenu() View {
 	if e.status == StatusPlaying && e.roundMode == ModeStandard {
 		e.skipped++
@@ -182,39 +185,37 @@ func (e *Engine) startMovie(allowContinue bool) (View, error) {
 		return View{}, ErrNoMovies
 	}
 
+	prevMode := e.lastPlayedMode
+	prevStatus := e.status
+	switchingMode := prevMode != "" && prevMode != e.nextMode
+
+	continuingSurvival := allowContinue &&
+		!switchingMode &&
+		e.nextMode == ModeSurvival &&
+		prevMode == ModeSurvival &&
+		prevStatus == StatusWon
+
 	reshuffled := false
-	if e.deckPos >= len(e.deck) {
-		lastIdx := e.deck[len(e.deck)-1]
-		e.rng.Shuffle(len(e.deck), func(i, j int) {
-			e.deck[i], e.deck[j] = e.deck[j], e.deck[i]
-		})
-		// Avoid immediately repeating the previous round's movie across reshuffles.
-		if len(e.deck) > 1 && e.deck[0] == lastIdx {
-			swapWith := 1 + e.rng.Intn(len(e.deck)-1)
-			e.deck[0], e.deck[swapWith] = e.deck[swapWith], e.deck[0]
+	if switchingMode || e.deckPos >= len(e.deck) {
+		hasAvoid := e.deckPos > 0 && e.deckPos <= len(e.deck)
+		avoidIdx := 0
+		if hasAvoid {
+			avoidIdx = e.deck[e.deckPos-1]
 		}
-		e.deckPos = 0
+		e.shuffleDeck(avoidIdx, hasAvoid)
 		reshuffled = true
 	}
 
 	m := e.movies[e.deck[e.deckPos]]
 	e.deckPos++
 
-	prevMode := e.roundMode
-	prevStatus := e.status
-
-	continuingSurvival := allowContinue &&
-		e.nextMode == ModeSurvival &&
-		prevMode == ModeSurvival &&
-		prevStatus == StatusWon
-
-	if reshuffled && e.nextMode == ModeStandard {
-		e.roundNumber = 0
-		e.wins = 0
-		e.losses = 0
-		e.skipped = 0
-		e.streak = 0
-		e.bestStreak = 0
+	if switchingMode {
+		e.resetSessionStats()
+		e.wrongCount = 0
+		e.survivalRun = 0
+		e.survivalBonusEarned = false
+	} else if reshuffled && e.nextMode == ModeStandard {
+		e.resetSessionStats()
 	} else if prevStatus == StatusPlaying && prevMode == ModeStandard {
 		e.skipped++
 		e.streak = 0
@@ -222,6 +223,7 @@ func (e *Engine) startMovie(allowContinue bool) (View, error) {
 
 	e.roundCut = e.nextCut
 	e.roundMode = e.nextMode
+	e.lastPlayedMode = e.nextMode
 	e.current = m
 	e.targetChars = extractGuessableRunes(m.Title)
 	e.preRevealed = e.pickPreRevealed(e.targetChars, e.roundCut)
@@ -240,17 +242,34 @@ func (e *Engine) startMovie(allowContinue bool) (View, error) {
 	} else {
 		e.wrongCount = 0
 		e.survivalRun = 0
-		if e.roundMode == ModeSurvival && prevMode == ModeSurvival && (prevStatus == StatusLost || !allowContinue) {
-			e.wins = 0
-			e.losses = 0
-			e.skipped = 0
-			e.streak = 0
-			e.bestStreak = 0
+		if !switchingMode && e.roundMode == ModeSurvival && prevMode == ModeSurvival && (prevStatus == StatusLost || prevStatus == StatusIdle || !allowContinue) {
+			e.resetSessionStats()
 		}
 	}
 	e.survivalBonusEarned = false
 
 	return e.View(), nil
+}
+
+func (e *Engine) shuffleDeck(avoidIdx int, hasAvoid bool) {
+	e.rng.Shuffle(len(e.deck), func(i, j int) {
+		e.deck[i], e.deck[j] = e.deck[j], e.deck[i]
+	})
+	// Avoid immediately repeating the previous round's movie across reshuffles.
+	if hasAvoid && len(e.deck) > 1 && e.deck[0] == avoidIdx {
+		swapWith := 1 + e.rng.Intn(len(e.deck)-1)
+		e.deck[0], e.deck[swapWith] = e.deck[swapWith], e.deck[0]
+	}
+	e.deckPos = 0
+}
+
+func (e *Engine) resetSessionStats() {
+	e.roundNumber = 0
+	e.wins = 0
+	e.losses = 0
+	e.skipped = 0
+	e.streak = 0
+	e.bestStreak = 0
 }
 
 // Guess validates and applies a single character guess (A-Z or 0-9).
