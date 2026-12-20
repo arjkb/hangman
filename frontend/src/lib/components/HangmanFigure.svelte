@@ -1,4 +1,15 @@
 <script lang="ts">
+  import {
+    GALLOWS_STORAGE_KEY,
+    GALLOWS_THEMES,
+    isGallowsTheme,
+    type GallowsTheme,
+  } from './gallows/types';
+  import ClassicFigure from './gallows/ClassicFigure.svelte';
+  import MarqueeBulbs from './gallows/MarqueeBulbs.svelte';
+  import FilmStrip from './gallows/FilmStrip.svelte';
+  import Clapperboard from './gallows/Clapperboard.svelte';
+
   interface Props {
     wrongCount: number;
     maxWrong: number;
@@ -7,76 +18,71 @@
 
   let { wrongCount, maxWrong, status }: Props = $props();
 
+  function loadInitialTheme(): GallowsTheme {
+    try {
+      const saved = window.localStorage.getItem(GALLOWS_STORAGE_KEY);
+      if (isGallowsTheme(saved)) return saved;
+    } catch {
+      // Ignore storage errors (e.g., restricted context).
+    }
+    return 'classic';
+  }
+
+  let theme = $state<GallowsTheme>(loadInitialTheme());
+  let themeButtons = $state<(HTMLButtonElement | null)[]>([]);
+
   const isLost = $derived(status === 'lost');
   const isWon = $derived(status === 'won');
+  const remaining = $derived(Math.max(0, maxWrong - wrongCount));
+  const activeOption = $derived(
+    GALLOWS_THEMES.find((opt) => opt.id === theme) ?? GALLOWS_THEMES[0]
+  );
+
+  const titleId = 'gallows-title';
+  const titleText = $derived.by(() => {
+    const noun = remaining === 1 ? 'guess' : 'guesses';
+    return `${activeOption.fullName}: ${wrongCount} of ${maxWrong} wrong guesses used, ${remaining} ${noun} left`;
+  });
+
+  function selectTheme(next: GallowsTheme) {
+    theme = next;
+    try {
+      window.localStorage.setItem(GALLOWS_STORAGE_KEY, next);
+    } catch {
+      // Ignore storage errors.
+    }
+  }
+
+  function handleThemeKeyDown(event: KeyboardEvent, index: number) {
+    let nextIndex = -1;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+      nextIndex = (index + 1) % GALLOWS_THEMES.length;
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+      nextIndex = (index - 1 + GALLOWS_THEMES.length) % GALLOWS_THEMES.length;
+    } else if (event.key === 'Home') {
+      nextIndex = 0;
+    } else if (event.key === 'End') {
+      nextIndex = GALLOWS_THEMES.length - 1;
+    }
+    if (nextIndex === -1) return;
+    event.preventDefault();
+    selectTheme(GALLOWS_THEMES[nextIndex].id);
+    themeButtons[nextIndex]?.focus();
+  }
 </script>
 
 <div class={['figure-card', { lost: isLost, won: isWon }]}>
-  <svg
-    viewBox="0 0 220 230"
-    class="gallows"
-    role="img"
-    aria-labelledby="gallows-title"
-  >
-    <title id="gallows-title">
-      Hangman figure: {wrongCount} of {maxWrong} wrong guesses used
-    </title>
-    <!-- Base & Gallows -->
-    <g class="frame" stroke-linecap="round" stroke-linejoin="round">
-      <line x1="28" y1="208" x2="122" y2="208" />
-      <line x1="58" y1="208" x2="58" y2="26" />
-      <line x1="58" y1="26" x2="148" y2="26" />
-      <line x1="58" y1="62" x2="94" y2="26" />
-      <line x1="148" y1="26" x2="148" y2="54" />
-    </g>
-
-    <!-- 1. Head -->
-    {#if wrongCount >= 1}
-      <circle cx="148" cy="76" r="22" class="part" />
+  <div class="artwork-slot">
+    {#if theme === 'marquee'}
+      <MarqueeBulbs {wrongCount} {maxWrong} {isWon} {isLost} {titleId} {titleText} />
+    {:else if theme === 'filmstrip'}
+      <FilmStrip {wrongCount} {maxWrong} {isWon} {isLost} {titleId} {titleText} />
+    {:else if theme === 'clapper'}
+      <Clapperboard {wrongCount} {maxWrong} {isWon} {isLost} {titleId} {titleText} />
+    {:else}
+      <ClassicFigure {wrongCount} {maxWrong} {isWon} {isLost} {titleId} {titleText} />
     {/if}
-
-    <!-- Eyes / expression on loss -->
-    {#if isLost}
-      <g class="face-lost" stroke-linecap="round">
-        <line x1="138" y1="69" x2="144" y2="75" />
-        <line x1="144" y1="69" x2="138" y2="75" />
-        <line x1="152" y1="69" x2="158" y2="75" />
-        <line x1="158" y1="69" x2="152" y2="75" />
-        <path d="M139 87 Q148 80 157 87" fill="none" />
-      </g>
-    {:else if isWon && wrongCount >= 1}
-      <g class="face-won" stroke-linecap="round">
-        <circle cx="141" cy="72" r="2" fill="currentColor" stroke="none" />
-        <circle cx="155" cy="72" r="2" fill="currentColor" stroke="none" />
-        <path d="M139 81 Q148 89 157 81" fill="none" />
-      </g>
-    {/if}
-
-    <!-- 2. Torso -->
-    {#if wrongCount >= 2}
-      <line x1="148" y1="98" x2="148" y2="152" class="part" />
-    {/if}
-
-    <!-- 3. Left Arm -->
-    {#if wrongCount >= 3}
-      <line x1="148" y1="112" x2="120" y2="138" class="part" />
-    {/if}
-
-    <!-- 4. Right Arm -->
-    {#if wrongCount >= 4}
-      <line x1="148" y1="112" x2="176" y2="138" class="part" />
-    {/if}
-
-    <!-- 5. Left Leg -->
-    {#if wrongCount >= 5}
-      <line x1="148" y1="152" x2="124" y2="188" class="part" />
-    {/if}
-
-    <!-- 6. Right Leg -->
-    {#if wrongCount >= 6}
-      <line x1="148" y1="152" x2="172" y2="188" class="part" />
-    {/if}
-  </svg>
+  </div>
 
   <div class="attempts-meter">
     <div class="pips" aria-hidden="true">
@@ -85,8 +91,27 @@
       {/each}
     </div>
     <span class="attempts-text">
-      {maxWrong - wrongCount} {maxWrong - wrongCount === 1 ? 'guess' : 'guesses'} left
+      {remaining} {remaining === 1 ? 'guess' : 'guesses'} left
     </span>
+  </div>
+
+  <div class="theme-picker" role="radiogroup" aria-label="Gallows style">
+    {#each GALLOWS_THEMES as opt, i}
+      <button
+        bind:this={themeButtons[i]}
+        type="button"
+        role="radio"
+        aria-checked={theme === opt.id}
+        aria-label={opt.fullName}
+        title={opt.tip}
+        tabindex={theme === opt.id ? 0 : -1}
+        class={['theme-btn', { active: theme === opt.id }]}
+        onclick={() => selectTheme(opt.id)}
+        onkeydown={(e) => handleThemeKeyDown(e, i)}
+      >
+        {opt.label}
+      </button>
+    {/each}
   </div>
 </div>
 
@@ -97,7 +122,7 @@
     align-items: center;
     justify-content: center;
     gap: 12px;
-    padding: 18px 20px;
+    padding: 16px 16px 14px;
     border-radius: 18px;
     background: var(--surface);
     border: 1px solid var(--border);
@@ -111,37 +136,16 @@
   }
 
   .figure-card.lost {
-    border-color: rgba(224, 108, 101, 0.45);
-    box-shadow: 0 12px 32px rgba(224, 108, 101, 0.14);
+    border-color: rgba(240, 138, 132, 0.48);
+    box-shadow: 0 12px 32px rgba(240, 138, 132, 0.14);
   }
 
-  .gallows {
+  .artwork-slot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: 196px;
     height: 205px;
-  }
-
-  .frame line {
-    stroke: #667085;
-    stroke-width: 5;
-  }
-
-  .part {
-    fill: none;
-    stroke: var(--text);
-    stroke-width: 4.5;
-    stroke-linecap: round;
-    animation: popIn 0.2s ease-out;
-  }
-
-  .face-lost {
-    stroke: var(--miss);
-    stroke-width: 2.5;
-  }
-
-  .face-won {
-    color: var(--hit);
-    stroke: var(--hit);
-    stroke-width: 2.5;
   }
 
   .attempts-meter {
@@ -161,15 +165,17 @@
     height: 11px;
     border-radius: 999px;
     background: var(--accent);
+    border: 1.5px solid var(--accent-bright);
     box-shadow: 0 0 8px rgba(230, 179, 90, 0.35);
-    transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease,
+      box-shadow 0.2s ease;
   }
 
   .pip.used {
-    background: var(--miss);
+    background: transparent;
+    border: 1.5px dashed var(--miss);
     box-shadow: none;
-    transform: scale(0.85);
-    opacity: 0.7;
+    transform: scale(0.9);
   }
 
   .attempts-text {
@@ -179,14 +185,36 @@
     color: var(--text-muted);
   }
 
-  @keyframes popIn {
-    from {
-      opacity: 0;
-      transform: scale(0.92);
-    }
-    to {
-      opacity: 1;
-      transform: scale(1);
-    }
+  .theme-picker {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 5px;
+    width: 100%;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+
+  .theme-btn {
+    padding: 5px 8px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--text-muted);
+    font-size: 0.74rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .theme-btn:hover {
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.07);
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+
+  .theme-btn.active {
+    background: rgba(230, 179, 90, 0.18);
+    color: var(--accent-bright);
+    border-color: rgba(230, 179, 90, 0.55);
   }
 </style>
