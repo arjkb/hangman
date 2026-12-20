@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"regexp"
 	"strings"
@@ -54,6 +55,9 @@ func LoadJSONBytes(raw []byte) (*JSONStore, error) {
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(&catalog); err != nil {
 		return nil, fmt.Errorf("parse movie catalog json: %w", err)
+	}
+	if _, err := dec.Token(); err != io.EOF {
+		return nil, fmt.Errorf("parse movie catalog json: unexpected trailing content")
 	}
 	if catalog.SchemaVersion != SupportedSchemaVersion {
 		return nil, fmt.Errorf("%w: got %d, want %d", ErrUnsupportedSchema, catalog.SchemaVersion, SupportedSchemaVersion)

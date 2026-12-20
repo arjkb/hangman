@@ -158,6 +158,14 @@ func TestLoadJSONBytesValidationErrors(t *testing.T) {
 			name: "unknown clue field",
 			json: `{"schemaVersion": 1, "movies": [{"id":"a","title":"A","clues":[{"level":1,"type":"era","text":"x","extra":"y"}]}]}`,
 		},
+		{
+			name: "clue type with surrounding whitespace",
+			json: `{"schemaVersion": 1, "movies": [{"id":"a","title":"A","clues":[{"level":1,"type":" era ","text":"x"}]}]}`,
+		},
+		{
+			name: "trailing json content",
+			json: `{"schemaVersion": 1, "movies": [{"id":"a","title":"A"}]}{}`,
+		},
 	}
 
 	for _, tc := range cases {
