@@ -7,6 +7,7 @@
     Status,
   } from '../bindings/hangman/internal/game';
   import {
+    getState,
     guessLetter,
     setDifficultyCut,
     setGameMode,
@@ -14,40 +15,46 @@
     startNewRun,
     type GameView,
   } from './lib/gameApi';
+  import StartScreen from './lib/components/StartScreen.svelte';
   import StatusBar from './lib/components/StatusBar.svelte';
   import HangmanFigure from './lib/components/HangmanFigure.svelte';
   import WordBoard from './lib/components/WordBoard.svelte';
   import Keyboard from './lib/components/Keyboard.svelte';
   import RoundOverlay from './lib/components/RoundOverlay.svelte';
 
-  const CUT_OPTIONS: { id: DifficultyCut; label: string; tip: string }[] = [
+  const CUT_OPTIONS: { id: DifficultyCut; label: string; tip: string; description: string }[] = [
     {
       id: DifficultyCut.CutMatinee,
       label: 'Matinee',
       tip: 'Starting letter hints with punctuation and spaces shown',
+      description: 'Starting hints shown; punctuation & spaces visible',
     },
     {
       id: DifficultyCut.CutDirectors,
       label: "Director's Cut",
       tip: 'No starting hints; punctuation and spaces shown',
+      description: 'No starting hints; punctuation & spaces visible',
     },
     {
       id: DifficultyCut.CutBlind,
       label: 'Blind Cut',
       tip: 'No starting hints; punctuation and spaces hidden until round ends',
+      description: 'No hints; punctuation & spaces hidden until solved',
     },
   ];
 
-  const MODE_OPTIONS: { id: GameMode; label: string; tip: string }[] = [
+  const MODE_OPTIONS: { id: GameMode; label: string; tip: string; description: string }[] = [
     {
       id: GameMode.ModeStandard,
       label: 'Standard',
       tip: 'Fresh 6 wrong guesses every movie',
+      description: 'Fresh 6 wrong guesses for every movie',
     },
     {
       id: GameMode.ModeSurvival,
       label: 'Survival',
       tip: 'Endless run sharing 6 wrong guesses (+1 flawless bonus)',
+      description: 'Endless run on 6 shared guesses (+1 flawless bonus)',
     },
   ];
 
@@ -63,6 +70,7 @@
   let errorMsg = $state<string>('');
   let busy = $state<boolean>(false);
 
+  const isIdle = $derived(game?.status === Status.StatusIdle);
   const isPlaying = $derived(game?.status === Status.StatusPlaying);
   const isFinished = $derived(
     game?.status === Status.StatusWon || game?.status === Status.StatusLost
@@ -121,6 +129,19 @@
         return { text: 'Amber tiles are starting hints. Type A–Z or 0–9 to guess.', tone: 'neutral' };
     }
   });
+
+  async function handleLoadState() {
+    if (busy) return;
+    busy = true;
+    errorMsg = '';
+    try {
+      game = await getState();
+    } catch (err) {
+      errorMsg = err instanceof Error ? err.message : String(err);
+    } finally {
+      busy = false;
+    }
+  }
 
   async function handleNewGame() {
     if (busy) return;
@@ -190,6 +211,11 @@
   function onKeyDown(event: KeyboardEvent) {
     if (event.metaKey || event.ctrlKey || event.altKey) return;
     if (isSurvivalGameOver) return;
+    if (isIdle && event.key === 'Enter') {
+      event.preventDefault();
+      void handleNewGame();
+      return;
+    }
     if (isFinished && (event.key === 'Enter' || event.key === ' ')) {
       event.preventDefault();
       void handleNewGame();
@@ -203,14 +229,26 @@
   }
 
   onMount(() => {
-    void handleNewGame();
+    void handleLoadState();
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   });
 </script>
 
 <main class="shell">
-  {#if game}
+  {#if game && isIdle}
+    <StartScreen
+      selectedCut={game.nextDifficultyCut}
+      selectedMode={game.nextGameMode}
+      cutOptions={CUT_OPTIONS}
+      modeOptions={MODE_OPTIONS}
+      catalogSize={game.catalogSize}
+      {busy}
+      onSelectCut={handleSetCut}
+      onSelectMode={handleSetMode}
+      onStart={handleNewGame}
+    />
+  {:else if game}
     <StatusBar
       roundNumber={game.roundNumber}
       wins={game.wins}
