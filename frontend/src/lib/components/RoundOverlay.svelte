@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { GameMode } from '../../../bindings/hangman/internal/game';
 
   interface Props {
     status: 'won' | 'lost';
@@ -7,9 +8,9 @@
     year?: number;
     streak: number;
     bestStreak: number;
-    gameMode: string;
-    wrongCount: number;
+    gameMode: GameMode;
     maxWrong: number;
+    carryoverRemaining: number;
     survivalRun: number;
     bestSurvivalRun: number;
     survivalBonusEarned: boolean;
@@ -25,8 +26,8 @@
     streak,
     bestStreak,
     gameMode,
-    wrongCount,
     maxWrong,
+    carryoverRemaining,
     survivalRun,
     bestSurvivalRun,
     survivalBonusEarned,
@@ -35,13 +36,10 @@
     onNext,
   }: Props = $props();
 
-  const isSurvival = $derived(gameMode === 'survival');
+  const isSurvival = $derived(gameMode === GameMode.ModeSurvival);
   const isSurvivalGameOver = $derived(isSurvival && status === 'lost');
   const hideNextButton = $derived(isSurvivalGameOver || deckComplete);
   const survivalDeckCleared = $derived(isSurvival && status === 'won' && remainingInDeck === 0);
-  const carryoverRemaining = $derived(
-    Math.min(maxWrong, Math.max(0, maxWrong - wrongCount + (survivalBonusEarned ? 1 : 0)))
-  );
 
   const eyebrow = $derived.by(() => {
     if (isSurvival) {

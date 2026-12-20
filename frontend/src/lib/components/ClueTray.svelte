@@ -1,11 +1,13 @@
 <script lang="ts">
   import type { Clue } from '../../../bindings/hangman/internal/movie';
+  import { clueTypeLabel } from '../constants';
 
   interface Props {
     clues: Clue[];
     totalClues: number;
     cluesRevealed: number;
     clueCost: number;
+    minGuessesForClue: number;
     canReveal: boolean;
     nextClueType?: string;
     isPlaying: boolean;
@@ -19,6 +21,7 @@
     totalClues,
     cluesRevealed,
     clueCost,
+    minGuessesForClue,
     canReveal,
     nextClueType = '',
     isPlaying,
@@ -27,24 +30,13 @@
     onReveal,
   }: Props = $props();
 
-  const CLUE_LABELS: Record<string, string> = {
-    era: 'Era',
-    genre: 'Genre',
-    creative: 'Director',
-    hook: 'Plot',
-  };
-
-  function labelForType(type: string): string {
-    return CLUE_LABELS[type] ?? (type ? type.charAt(0).toUpperCase() + type.slice(1) : 'Next');
-  }
-
   const allRevealed = $derived(totalClues > 0 && cluesRevealed >= totalClues);
   const hasPostLossUnviewed = $derived(isLost && clues.length > cluesRevealed);
   const displayClues = $derived(
     clues.map((clue, i) => ({ ...clue, unviewed: isLost && i >= cluesRevealed }))
   );
   const costText = $derived(`${clueCost} ${clueCost === 1 ? 'guess' : 'guesses'}`);
-  const nextLabel = $derived(labelForType(nextClueType));
+  const nextLabel = $derived(nextClueType ? clueTypeLabel(nextClueType) : 'Next');
 </script>
 
 {#if totalClues > 0 && (isPlaying || clues.length > 0)}
@@ -73,7 +65,7 @@
             Reveal {nextLabel} Clue (−{costText})
           </button>
         {:else}
-          <span class="tray-status warn">Need 2+ guesses for clue</span>
+          <span class="tray-status warn">Need {minGuessesForClue}+ guesses for clue</span>
         {/if}
       {:else if hasPostLossUnviewed}
         <span class="tray-status">Remaining clues revealed</span>
@@ -84,7 +76,7 @@
       <ol class="clue-list" aria-label={hasPostLossUnviewed ? 'Round clues including unviewed' : 'Revealed clues'}>
         {#each displayClues as clue (clue.level)}
           <li class={['clue-item', { 'post-loss': clue.unviewed }]}>
-            <span class={['clue-badge', clue.type]}>{labelForType(clue.type)}</span>
+            <span class={['clue-badge', clue.type]}>{clueTypeLabel(clue.type)}</span>
             <span class="clue-text">
               {clue.text}{#if clue.unviewed}&nbsp;<span class="unviewed-tag">(unviewed)</span>{/if}
             </span>

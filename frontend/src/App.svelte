@@ -17,6 +17,13 @@
     startNewRun,
     type GameView,
   } from './lib/gameApi';
+  import {
+    buildModeOptions,
+    clueTypeLabel,
+    CUT_OPTIONS,
+    cutLabel,
+    modeLabel,
+  } from './lib/constants';
   import StartScreen from './lib/components/StartScreen.svelte';
   import StatusBar from './lib/components/StatusBar.svelte';
   import HangmanFigure from './lib/components/HangmanFigure.svelte';
@@ -24,65 +31,6 @@
   import ClueTray from './lib/components/ClueTray.svelte';
   import Keyboard from './lib/components/Keyboard.svelte';
   import RoundOverlay from './lib/components/RoundOverlay.svelte';
-
-  const CUT_OPTIONS: { id: DifficultyCut; label: string; tip: string; description: string }[] = [
-    {
-      id: DifficultyCut.CutMatinee,
-      label: 'Matinee',
-      tip: 'Starting letter hints with punctuation and spaces shown',
-      description: 'Starting hints shown; punctuation & spaces visible',
-    },
-    {
-      id: DifficultyCut.CutDirectors,
-      label: "Director's Cut",
-      tip: 'No starting hints; punctuation and spaces shown',
-      description: 'No starting hints; punctuation & spaces visible',
-    },
-    {
-      id: DifficultyCut.CutBlind,
-      label: 'Blind Cut',
-      tip: 'No starting hints; punctuation and spaces hidden until round ends',
-      description: 'No hints; punctuation & spaces hidden until solved',
-    },
-  ];
-
-  const MODE_OPTIONS: { id: GameMode; label: string; tip: string; description: string }[] = [
-    {
-      id: GameMode.ModeStandard,
-      label: 'Standard',
-      tip: 'Fresh 6 wrong guesses every movie',
-      description: 'Fresh 6 wrong guesses for every movie',
-    },
-    {
-      id: GameMode.ModeSurvival,
-      label: 'Survival',
-      tip: 'Endless run sharing 6 wrong guesses (+1 flawless bonus)',
-      description: 'Endless run on 6 shared guesses (+1 flawless bonus)',
-    },
-  ];
-
-  function cutLabel(cut: DifficultyCut): string {
-    return CUT_OPTIONS.find((opt) => opt.id === cut)?.label ?? 'Matinee';
-  }
-
-  function modeLabel(mode: GameMode): string {
-    return MODE_OPTIONS.find((opt) => opt.id === mode)?.label ?? 'Standard';
-  }
-
-  function clueTypeLabel(type: string): string {
-    switch (type) {
-      case 'era':
-        return 'Era';
-      case 'genre':
-        return 'Genre';
-      case 'creative':
-        return 'Director';
-      case 'hook':
-        return 'Plot';
-      default:
-        return 'Clue';
-    }
-  }
 
   let game = $state<GameView | null>(null);
   let errorMsg = $state<string>('');
@@ -92,6 +40,7 @@
   let shufflePlayBtn = $state<HTMLButtonElement | null>(null);
 
   const isIdle = $derived(game?.status === Status.StatusIdle);
+  const modeOptions = $derived(buildModeOptions(game?.maxWrong ?? 6));
   const isPlaying = $derived(game?.status === Status.StatusPlaying);
   const isFinished = $derived(
     game?.status === Status.StatusWon || game?.status === Status.StatusLost
@@ -284,7 +233,7 @@
       selectedCut={game.nextDifficultyCut}
       selectedMode={game.nextGameMode}
       cutOptions={CUT_OPTIONS}
-      modeOptions={MODE_OPTIONS}
+      {modeOptions}
       catalogSize={game.catalogSize}
       {busy}
       onSelectCut={handleSetCut}
@@ -383,8 +332,8 @@
             streak={game.streak}
             bestStreak={game.bestStreak}
             gameMode={game.gameMode}
-            wrongCount={game.wrongCount}
             maxWrong={game.maxWrong}
+            carryoverRemaining={game.carryoverRemaining}
             survivalRun={game.survivalRun}
             bestSurvivalRun={game.bestSurvivalRun}
             survivalBonusEarned={game.survivalBonusEarned}
@@ -403,6 +352,7 @@
           totalClues={game.totalClues}
           cluesRevealed={game.cluesRevealed}
           clueCost={game.clueCost}
+          minGuessesForClue={game.minGuessesForClue}
           canReveal={game.canRevealClue}
           nextClueType={game.nextClueType}
           {isPlaying}
@@ -431,7 +381,8 @@
               <strong>{game.bestSurvivalRun}</strong>
             </p>
             <p class="gameover-note">
-              Play Again starts fresh with 6 guesses and resets your current run.
+              Play Again starts fresh with {game.maxWrong}
+              {game.maxWrong === 1 ? 'guess' : 'guesses'} and resets your current run.
             </p>
           </div>
           <div class="gameover-actions">

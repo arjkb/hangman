@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Status } from '../../../bindings/hangman/internal/game';
   import {
     GALLOWS_STORAGE_KEY,
     GALLOWS_THEMES,
@@ -13,7 +14,7 @@
   interface Props {
     wrongCount: number;
     maxWrong: number;
-    status: string;
+    status: Status;
   }
 
   let { wrongCount, maxWrong, status }: Props = $props();
@@ -31,8 +32,8 @@
   let theme = $state<GallowsTheme>(loadInitialTheme());
   let themeButtons = $state<(HTMLButtonElement | null)[]>([]);
 
-  const isLost = $derived(status === 'lost');
-  const isWon = $derived(status === 'won');
+  const isLost = $derived(status === Status.StatusLost);
+  const isWon = $derived(status === Status.StatusWon);
   const remaining = $derived(Math.max(0, maxWrong - wrongCount));
   const activeOption = $derived(
     GALLOWS_THEMES.find((opt) => opt.id === theme) ?? GALLOWS_THEMES[0]

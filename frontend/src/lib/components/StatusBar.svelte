@@ -1,5 +1,6 @@
 <script lang="ts">
   import { tick } from 'svelte';
+  import { GameMode, Status } from '../../../bindings/hangman/internal/game';
 
   interface Props {
     roundNumber: number;
@@ -8,8 +9,8 @@
     streak: number;
     remainingInDeck: number;
     catalogSize: number;
-    gameMode: string;
-    status: string;
+    gameMode: GameMode;
+    status: Status;
     survivalRun: number;
     bestSurvivalRun: number;
     onNewAction: () => void;
@@ -35,11 +36,11 @@
   let menuButton = $state<HTMLButtonElement | null>(null);
   let stayButton = $state<HTMLButtonElement | null>(null);
 
-  const isSurvival = $derived(gameMode === 'survival');
+  const isSurvival = $derived(gameMode === GameMode.ModeSurvival);
   const showBestRun = $derived(isSurvival || bestSurvivalRun > 0);
   const buttonLabel = $derived(isSurvival ? 'New Run' : 'New Movie');
   const needsMenuConfirm = $derived(
-    isSurvival && status !== 'lost' && (status === 'playing' || survivalRun > 0)
+    isSurvival && status !== Status.StatusLost && (status === Status.StatusPlaying || survivalRun > 0)
   );
 
   async function handleMenuClick() {

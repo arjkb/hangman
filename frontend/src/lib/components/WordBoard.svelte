@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { TileKind, type Tile } from '../../../bindings/hangman/internal/game';
+  import { Status, TileKind, type Tile } from '../../../bindings/hangman/internal/game';
 
   interface Props {
     tiles: Tile[];
-    status: string;
+    status: Status;
     blindMode?: boolean;
   }
 
@@ -33,7 +33,7 @@
 
   const boardSummary = $derived.by(() => {
     if (tiles.length === 0) return 'Movie title board empty';
-    if (status === 'won' || status === 'lost') {
+    if (status === Status.StatusWon || status === Status.StatusLost) {
       return `Movie title: ${tiles.map((t) => t.char).join('')}`;
     }
     if (blindMode) {
@@ -67,7 +67,7 @@
           {
             revealed: tile.revealed && !tile.preRevealed,
             'pre-revealed': tile.preRevealed,
-            'hidden-tile': !tile.revealed && status === 'playing',
+            'hidden-tile': !tile.revealed && status === Status.StatusPlaying,
           },
         ]}
       >
@@ -87,8 +87,8 @@
                 {
                   revealed: tile.revealed && !tile.preRevealed,
                   'pre-revealed': tile.preRevealed,
-                  missed: !tile.revealed && status === 'lost',
-                  'hidden-tile': !tile.revealed && status === 'playing',
+                  missed: !tile.revealed && status === Status.StatusLost,
+                  'hidden-tile': !tile.revealed && status === Status.StatusPlaying,
                 },
               ]}
             >
